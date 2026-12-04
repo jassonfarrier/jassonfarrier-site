@@ -1180,16 +1180,16 @@ function drawIceChart(name, d) {
   const yoy = L.ice_nc_yoy_pct != null ? Number(L.ice_nc_yoy_pct) : null;
   let head;
   if (key === 'ice_nc_pct') {
-    head = 'Behind or in Foreclosure — ' + name + ' ' + lastRow[key].toFixed(1) + '%'
+    head = name + ' ' + lastRow[key].toFixed(1) + '%'
       + (yoy != null ? ' · ' + (yoy >= 0 ? 'up ' : 'down ') + Math.abs(Math.round(yoy)) + '% in a year' : '')
       + (usLast != null ? ' · US ' + usLast.toFixed(1) + '%' : '');
   } else {
-    head = 'In Foreclosure — ' + name + ' ' + lastRow[key].toFixed(1) + '%' + (usLast != null ? ' · US ' + usLast.toFixed(1) + '%' : '');
+    head = name + ' ' + lastRow[key].toFixed(1) + '%' + (usLast != null ? ' · US ' + usLast.toFixed(1) + '%' : '');
   }
-  document.getElementById('chart-label').textContent = head;
+  document.getElementById('chart-label').textContent = (key === 'ice_nc_pct' ? 'Behind or in Foreclosure — ' : 'In Foreclosure — ') + name + ' (' + _cfpbMonthName(first) + '–' + _cfpbMonthName(last) + ')';
 
   const phone = W < 520;
-  const m = {top: phone ? 104 : 92, right: phone ? 16 : 56, bottom: 32, left: phone ? 44 : 62};
+  const m = {top: phone ? 128 : 116, right: phone ? 16 : 56, bottom: 32, left: phone ? 44 : 62};
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   lsvg.attr('viewBox', `0 0 ${W} ${H}`);
   const g = lsvg.append('g').attr('transform', `translate(${m.left},${m.top})`);
@@ -1239,7 +1239,8 @@ function drawIceChart(name, d) {
     px += w + 8;
   });
   const asOf = _cfpbMonthName(L.ice_month || last);
-  const note = g.append('text').attr('x', 0).attr('y', top + 46).attr('font-family','Montserrat').attr('font-size','11.5px').attr('fill','rgba(0,0,0,0.6)');
+  g.append('text').attr('x', 0).attr('y', top + 50).attr('font-family','Montserrat').attr('font-size', phone ? '14px' : '16px').attr('font-weight','900').attr('fill','#d62828').text(head);
+  const note = g.append('text').attr('x', 0).attr('y', top + 70).attr('font-family','Montserrat').attr('font-size','11.5px').attr('fill','rgba(0,0,0,0.6)');
   if (key === 'ice_nc_pct' && L.ice_nc_est_count != null) {
     const n = Math.round(Number(L.ice_nc_est_count) / 1000) * 1000;
     const a = note.append('a').attr('href', '/ohio-housing-data-methodology#ice-behind-or-foreclosure').attr('target', '_blank');
@@ -1250,7 +1251,7 @@ function drawIceChart(name, d) {
   note.append('tspan').text('as of ' + asOf + ' · Source: ICE Mortgage Monitor');
   const items = [[RED, name, false]];
   if (usRows.length) items.push([GRAY, 'U.S.', true]);
-  let lx = 0; const ly = top + 70;
+  let lx = 0; const ly = top + 94;
   items.forEach(([c, t, dash]) => {
     g.append('line').attr('x1',lx).attr('x2',lx+20).attr('y1',ly).attr('y2',ly).attr('stroke',c).attr('stroke-width',3).attr('stroke-dasharray', dash ? '5,3' : null);
     g.append('text').attr('x',lx+26).attr('y',ly+4).attr('font-family','Montserrat').attr('font-size','11px').attr('font-weight','600').attr('fill','rgba(0,0,0,0.7)').text(t);
