@@ -495,7 +495,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
           <div class="upper-third-rank-section"><span class="upper-third-rank" id="ut-rank"></span></div>
         </div>
 
-        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><div class="chart-label" id="chart-label" style="margin-bottom:0">Historical Trend</div><div id="fha-mode-toggle" style="display:none;margin-left:auto;margin-right:8px;border:1px solid #0d1e42;border-radius:8px;overflow:hidden;flex-shrink:0;"><button type="button" data-mode="all" onclick="_fhaSetMode('all')" style="background:#0d1e42;color:#fff;border:0;padding:5px 10px;font-size:10px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;">All</button><button type="button" data-mode="purchase" onclick="_fhaSetMode('purchase')" style="background:transparent;color:#0d1e42;border:0;padding:5px 10px;font-size:10px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;">Purchase</button><button type="button" data-mode="refinance" onclick="_fhaSetMode('refinance')" style="background:transparent;color:#0d1e42;border:0;padding:5px 10px;font-size:10px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;">Refinance</button></div><div id="ice-mode-toggle" style="display:none;margin-left:auto;margin-right:8px;border:1px solid #0d1e42;border-radius:8px;overflow:hidden;flex-shrink:0;"><button type="button" data-mode="count" onclick="_iceSetMode('count')" style="background:#0d1e42;color:#fff;border:0;padding:5px 10px;font-size:10px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;">Number</button><button type="button" data-mode="pct" onclick="_iceSetMode('pct')" style="background:transparent;color:#0d1e42;border:0;padding:5px 10px;font-size:10px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;">% of mortgages</button></div><button id="btn-record-high" style="display:none;background:transparent;border:1px solid #ccc;color:#bbb;border-radius:8px;padding:5px 14px;font-size:10px;font-weight:500;font-family:Montserrat,sans-serif;cursor:pointer;letter-spacing:0.03em;">RECORD HIGH</button></div><div id="chart-payment-disclaimer" style="display:none;font-size:11px;font-weight:600;color:#c0392b;margin-bottom:8px;"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><div class="chart-label" id="chart-label" style="margin-bottom:0">Historical Trend</div><div id="pct-toggle" style="display:none;border:1px solid #0d1e42;border-radius:8px;overflow:hidden;"><button type="button" data-v="num" style="font-size:11px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;border:none;padding:5px 12px;background:transparent;color:#0d1e42;">#</button><button type="button" data-v="pct" style="font-size:11px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;border:none;padding:5px 12px;background:transparent;color:#0d1e42;">%</button></div><button id="btn-record-high" style="display:none;background:transparent;border:1px solid #ccc;color:#bbb;border-radius:8px;padding:5px 14px;font-size:10px;font-weight:500;font-family:Montserrat,sans-serif;cursor:pointer;letter-spacing:0.03em;">RECORD HIGH</button></div><div id="chart-payment-disclaimer" style="display:none;font-size:11px;font-weight:600;color:#c0392b;margin-bottom:8px;"></div>
         <svg id="line-chart"></svg>
         <div id="chart-slider-wrap" style="display:none;padding:10px 0 0 90px;box-sizing:border-box;">
           <div style="display:flex;align-items:center;gap:10px;position:relative;">
@@ -556,7 +556,7 @@ function _phoneTicks(x) {
   if (!_isPhone() || !x.bandwidth) return null;
   const r = x.range(); return _yearsToLabel(x.domain(), Math.abs(r[1] - r[0]), 34, true);
 }
-const METRIC_MENU = [{"name": "Prices", "items": [{"m": "zhvi", "html": "<span class=\"mn\">SFH Home Value</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical single-family value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "zhvi_yoy", "html": "<span class=\"mn\">SFH Home Value YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Zillow"}, "src": "Zillow"}, {"m": "zhvi_condo", "html": "<span class=\"mn\">Condo Home Value</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical condo/co-op value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "zhvi_condo_yoy", "html": "<span class=\"mn\">Condo Home Value YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Zillow"}, "src": "Zillow"}, {"m": "median_list_price", "html": "<span class=\"mn\">Median List Price</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Median asking price</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#median-list-price\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, {"m": "rf_median_sale_price", "html": "<span class=\"mn\">Median Sale Price</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Price homes actually sold for</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_median_sale_price_yoy", "html": "<span class=\"mn\">Median Sale Price YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "zori", "html": "<span class=\"mn\">Rent</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical monthly rent</span>", "yoy": {"m": "zori_yoy", "html": "<span class=\"mn\">Rent YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span>", "src": "Zillow"}, "src": "Zillow"}]}, {"name": "Supply", "items": [{"m": "active_listings", "html": "<span class=\"mn\">Active Listings</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Homes currently for sale</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#active-listings\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "active_listings_yoy", "html": "<span class=\"mn\">Active Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#active-listings-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_inventory", "html": "<span class=\"mn\">Inventory</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes for sale at month end</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_inventory_yoy", "html": "<span class=\"mn\">Inventory YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "rf_months_supply", "html": "<span class=\"mn\">Months of Supply</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Months to sell all inventory</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_months_supply_yoy", "html": "<span class=\"mn\">Months of Supply YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "new_listings", "html": "<span class=\"mn\">New Listings</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>New listings this month</span>", "yoy": {"m": "new_listings_yoy", "html": "<span class=\"mn\">New Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_new_listings", "html": "<span class=\"mn\">New Listings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes newly listed in the month</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_new_listings_yoy", "html": "<span class=\"mn\">New Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "delisted_pct", "html": "<span class=\"mn\">Delisted %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of listings pulled off market</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#delisted-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, {"m": "delistings", "html": "<span class=\"mn\">Delistings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes pulled off market</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#delisted-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, {"m": "relisted_pct", "html": "<span class=\"mn\">Relisted %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of delisted homes put back up</span>", "src": "Redfin"}, {"m": "relistings", "html": "<span class=\"mn\">Relistings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Delisted homes put back up</span>", "src": "Redfin"}]}, {"name": "Demand", "items": [{"m": "pending_listings", "html": "<span class=\"mn\">Pending Sales</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Homes under contract</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-sales\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "pending_listings_yoy", "html": "<span class=\"mn\">Pending Sales YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-sales-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_homes_sold", "html": "<span class=\"mn\">Homes Sold</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Closed sales in the month</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_homes_sold_yoy", "html": "<span class=\"mn\">Homes Sold YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "pending_ratio", "html": "<span class=\"mn\">Pending Ratio</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Pending \u00f7 active listings</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-ratio\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "pending_ratio_yoy", "html": "<span class=\"mn\">Pending Ratio YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-ratio-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "days_on_market", "html": "<span class=\"mn\">Days on Market</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Median days to go pending</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#days-on-market\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "days_on_market_yoy", "html": "<span class=\"mn\">Days on Market YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#days-on-market-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "price_reduced_pct", "html": "<span class=\"mn\">Price Cut %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>% of listings with a cut</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#price-cut\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "price_reduced_pct_yoy", "html": "<span class=\"mn\">Price Cut % YOY</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#price-cut-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_price_drop_pct", "html": "<span class=\"mn\">Price Drop %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of listings with a price drop</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_price_drop_pct_yoy", "html": "<span class=\"mn\">Price Drop % YOY</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "cancellation_pct", "html": "<span class=\"mn\">Cancellation Rate %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of pending sales cancelled</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "cancellation_pct_yoy", "html": "<span class=\"mn\">Cancellation Rate YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "cancellations", "html": "<span class=\"mn\">Cancellations</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Pending sales cancelled</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}]}, {"name": "Financing", "items": [{"m": "cash_pct", "html": "<span class=\"mn\">All-Cash Sales %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "down_payment_pct", "html": "<span class=\"mn\">Median Down Payment %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "fha_pct", "html": "<span class=\"mn\">FHA Loan %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "va_pct", "html": "<span class=\"mn\">VA Loan %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}]}, {"name": "Investor Activity", "items": [{"m": "investor_purchases", "html": "<span class=\"mn\">Investor Purchases</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "investor_market_share", "html": "<span class=\"mn\">Investor Market Share %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}]}, {"name": "Luxury Market", "items": [{"m": "luxury_median_sale_price", "html": "<span class=\"mn\">Luxury Median Sale Price</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier \u00b7 40 major metros, all states &amp; National</span>", "yoy": {"m": "luxury_median_sale_price_yoy", "html": "<span class=\"mn\">Luxury Median Sale Price YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_median_dom", "html": "<span class=\"mn\">Luxury Days on Market</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier \u00b7 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_median_dom_yoy", "html": "<span class=\"mn\">Luxury Days on Market YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_active_listings", "html": "<span class=\"mn\">Luxury Active Listings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier \u00b7 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_active_listings_yoy", "html": "<span class=\"mn\">Luxury Active Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_pending_sales", "html": "<span class=\"mn\">Luxury Pending Sales</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier \u00b7 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_pending_sales_yoy", "html": "<span class=\"mn\">Luxury Pending Sales YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}]}, {"name": "Taxes", "items": [{"m": "median_property_tax", "html": "<span class=\"mn\">Property Tax</span><span class=\"md\"><span class=\"src-tag\">Census</span>Median annual tax</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#property-tax\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "median_property_tax_yoy", "html": "<span class=\"mn\">Property Tax YOY %</span><span class=\"md\"><span class=\"src-tag\">Census</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#property-tax-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Census"}, "src": "Census"}, {"m": "property_tax_rate", "html": "<span class=\"mn\">Tax Rate</span><span class=\"md\"><span class=\"src-tag\">Census</span>Effective rate % of home value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "property_tax_rate_yoy", "html": "<span class=\"mn\">Tax Rate YOY %</span><span class=\"md\"><span class=\"src-tag\">Census</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-rate-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Census"}, "src": "Census"}]}, {"name": "New Construction", "items": [{"m": "sf_permits_per_1k", "html": "<span class=\"mn\">SF Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>Single-family per 1,000 residents</span>", "src": "Census"}, {"m": "mf_permits_per_1k", "html": "<span class=\"mn\">MF Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>Multi-family per 1,000 residents</span>", "src": "Census"}, {"m": "total_permits_per_1k", "html": "<span class=\"mn\">Total Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>All permits per 1,000 residents</span>", "src": "Census"}]}, {"name": "Housing Stock", "items": [{"m": "median_year_built", "html": "<span class=\"mn\">Median Year Built</span><span class=\"md\"><span class=\"src-tag\">Census</span>States, counties &amp; National</span>", "src": "Census"}, {"m": "pct_pre_1960", "html": "<span class=\"mn\">Housing Stock by Age</span><span class=\"md\"><span class=\"src-tag\">Census</span>% built before 1960</span>", "src": "Census"}]}, {"name": "Distress", "items": [{"m": "tax_delinquent", "html": "<span class=\"mn\">Tax Delinquent</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Tax delinquent properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-delinquent\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "tax_del_pct", "html": "<span class=\"mn\">Tax Delinquent %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Tax delinquent as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-delinquent-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "foreclosures", "html": "<span class=\"mn\">Foreclosures</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Pre-foreclosures + bank-owned + auctions</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pre-foreclosure\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "foreclosures_pct", "html": "<span class=\"mn\">Foreclosures %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Foreclosures as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pre-foreclosure-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "upside_down", "html": "<span class=\"mn\">Underwater</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Properties with negative equity</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#underwater\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "upside_down_pct", "html": "<span class=\"mn\">Underwater %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Underwater as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#underwater-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "fc_starts", "html": "<span class=\"mn\">Foreclosure Starts</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 monthly since 2000</span>", "src": "ICE"}, {"m": "mortgage_dq_rate", "html": "<span class=\"mn\">Mortgage Delinquency Rate</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 monthly since 2002</span>", "src": "ICE"}, {"m": "noncurrent", "html": "<span class=\"mn\">Homeowners Behind or in Foreclosure</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 30+ days late or in foreclosure</span>", "src": "ICE"}, {"m": "fc_inventory", "html": "<span class=\"mn\">Homes in Foreclosure</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 Loans in active foreclosure</span>", "src": "ICE"}, {"m": "dq_90plus", "html": "<span class=\"mn\">Mortgages 90+ Days Behind</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 90+ days late, not yet in foreclosure</span>", "src": "ICE"}, {"m": "underwater_q3", "html": "<span class=\"mn\">Underwater Homeowners</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only \u00b7 owe more than the home is worth</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#ice-underwater\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "ICE"}, {"m": "fha_epd_pct", "html": "<span class=\"mn\">FHA Loans Missing Payments Right Away</span><span class=\"md\"><span class=\"src-tag\">HUD</span>National only \u00b7 by year made, 2015–2026</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#fha-by-year\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "HUD"}, {"m": "fha_sdq_pct", "html": "<span class=\"mn\">FHA Loans Seriously Behind Today</span><span class=\"md\"><span class=\"src-tag\">HUD</span>National only \u00b7 by year made, as of Aug 2026</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#fha-by-year\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "HUD"}, {"m": "cfpb_dq_90_plus_pct", "html": "<span class=\"mn\">Mortgages Behind</span><span class=\"md\"><span class=\"src-tag\">CFPB</span>% of mortgages 90+ days late<span class=\"cfpb-asof\"></span></span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cfpb-mortgages-behind\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "CFPB"}]}];
+const METRIC_MENU = [{"name": "Prices", "items": [{"m": "zhvi", "html": "<span class=\"mn\">SFH Home Value</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical single-family value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "zhvi_yoy", "html": "<span class=\"mn\">SFH Home Value YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Zillow"}, "src": "Zillow"}, {"m": "zhvi_condo", "html": "<span class=\"mn\">Condo Home Value</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical condo/co-op value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "zhvi_condo_yoy", "html": "<span class=\"mn\">Condo Home Value YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#zhvi-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Zillow"}, "src": "Zillow"}, {"m": "median_list_price", "html": "<span class=\"mn\">Median List Price</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Median asking price</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#median-list-price\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, {"m": "rf_median_sale_price", "html": "<span class=\"mn\">Median Sale Price</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Price homes actually sold for</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_median_sale_price_yoy", "html": "<span class=\"mn\">Median Sale Price YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "zori", "html": "<span class=\"mn\">Rent</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Typical monthly rent</span>", "yoy": {"m": "zori_yoy", "html": "<span class=\"mn\">Rent YOY %</span><span class=\"md\"><span class=\"src-tag\">Zillow</span>Year-over-year change</span>", "src": "Zillow"}, "src": "Zillow"}]}, {"name": "Supply", "items": [{"m": "active_listings", "html": "<span class=\"mn\">Active Listings</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Homes currently for sale</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#active-listings\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "active_listings_yoy", "html": "<span class=\"mn\">Active Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#active-listings-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_inventory", "html": "<span class=\"mn\">Inventory</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes for sale at month end</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_inventory_yoy", "html": "<span class=\"mn\">Inventory YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "rf_months_supply", "html": "<span class=\"mn\">Months of Supply</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Months to sell all inventory</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_months_supply_yoy", "html": "<span class=\"mn\">Months of Supply YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "new_listings", "html": "<span class=\"mn\">New Listings</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>New listings this month</span>", "yoy": {"m": "new_listings_yoy", "html": "<span class=\"mn\">New Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_new_listings", "html": "<span class=\"mn\">New Listings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes newly listed in the month</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_new_listings_yoy", "html": "<span class=\"mn\">New Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "delisted_pct", "html": "<span class=\"mn\">Delisted %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of listings pulled off market</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#delisted-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, {"m": "delistings", "html": "<span class=\"mn\">Delistings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Homes pulled off market</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#delisted-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, {"m": "relisted_pct", "html": "<span class=\"mn\">Relisted %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of delisted homes put back up</span>", "src": "Redfin"}, {"m": "relistings", "html": "<span class=\"mn\">Relistings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Delisted homes put back up</span>", "src": "Redfin"}]}, {"name": "Demand", "items": [{"m": "pending_listings", "html": "<span class=\"mn\">Pending Sales</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Homes under contract</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-sales\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "pending_listings_yoy", "html": "<span class=\"mn\">Pending Sales YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-sales-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_homes_sold", "html": "<span class=\"mn\">Homes Sold</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Closed sales in the month</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_homes_sold_yoy", "html": "<span class=\"mn\">Homes Sold YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "pending_ratio", "html": "<span class=\"mn\">Pending Ratio</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Pending ÷ active listings</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-ratio\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "pending_ratio_yoy", "html": "<span class=\"mn\">Pending Ratio YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pending-ratio-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "days_on_market", "html": "<span class=\"mn\">Days on Market</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Median days to go pending</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#days-on-market\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "days_on_market_yoy", "html": "<span class=\"mn\">Days on Market YOY %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#days-on-market-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "price_reduced_pct", "html": "<span class=\"mn\">Price Cut %</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>% of listings with a cut</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#price-cut\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "price_reduced_pct_yoy", "html": "<span class=\"mn\">Price Cut % YOY</span><span class=\"md\"><span class=\"src-tag\">Realtor.com</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#price-cut-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Realtor.com"}, "src": "Realtor.com"}, {"m": "rf_price_drop_pct", "html": "<span class=\"mn\">Price Drop %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of listings with a price drop</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "rf_price_drop_pct_yoy", "html": "<span class=\"mn\">Price Drop % YOY</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#redfin-market-data\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "cancellation_pct", "html": "<span class=\"mn\">Cancellation Rate %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>% of pending sales cancelled</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "cancellation_pct_yoy", "html": "<span class=\"mn\">Cancellation Rate YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}, "src": "Redfin"}, {"m": "cancellations", "html": "<span class=\"mn\">Cancellations</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Pending sales cancelled</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cancellation-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Redfin"}]}, {"name": "Financing", "items": [{"m": "cash_pct", "html": "<span class=\"mn\">All-Cash Sales %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "down_payment_pct", "html": "<span class=\"mn\">Median Down Payment %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "fha_pct", "html": "<span class=\"mn\">FHA Loan %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "va_pct", "html": "<span class=\"mn\">VA Loan %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}]}, {"name": "Investor Activity", "items": [{"m": "investor_purchases", "html": "<span class=\"mn\">Investor Purchases</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}, {"m": "investor_market_share", "html": "<span class=\"mn\">Investor Market Share %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>31 major metros + National only</span>", "src": "Redfin"}]}, {"name": "Luxury Market", "items": [{"m": "luxury_median_sale_price", "html": "<span class=\"mn\">Luxury Median Sale Price</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier · 40 major metros, all states &amp; National</span>", "yoy": {"m": "luxury_median_sale_price_yoy", "html": "<span class=\"mn\">Luxury Median Sale Price YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_median_dom", "html": "<span class=\"mn\">Luxury Days on Market</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier · 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_median_dom_yoy", "html": "<span class=\"mn\">Luxury Days on Market YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_active_listings", "html": "<span class=\"mn\">Luxury Active Listings</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier · 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_active_listings_yoy", "html": "<span class=\"mn\">Luxury Active Listings YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}, {"m": "luxury_pending_sales", "html": "<span class=\"mn\">Luxury Pending Sales</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Top 5% tier · 40 metros, all states &amp; National</span>", "yoy": {"m": "luxury_pending_sales_yoy", "html": "<span class=\"mn\">Luxury Pending Sales YOY %</span><span class=\"md\"><span class=\"src-tag\">Redfin</span>Year-over-year change</span>", "src": "Redfin"}, "src": "Redfin"}]}, {"name": "Taxes", "items": [{"m": "median_property_tax", "html": "<span class=\"mn\">Property Tax</span><span class=\"md\"><span class=\"src-tag\">Census</span>Median annual tax</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#property-tax\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "median_property_tax_yoy", "html": "<span class=\"mn\">Property Tax YOY %</span><span class=\"md\"><span class=\"src-tag\">Census</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#property-tax-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Census"}, "src": "Census"}, {"m": "property_tax_rate", "html": "<span class=\"mn\">Tax Rate</span><span class=\"md\"><span class=\"src-tag\">Census</span>Effective rate % of home value</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-rate\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "yoy": {"m": "property_tax_rate_yoy", "html": "<span class=\"mn\">Tax Rate YOY %</span><span class=\"md\"><span class=\"src-tag\">Census</span>Year-over-year change</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-rate-yoy\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "Census"}, "src": "Census"}]}, {"name": "New Construction", "items": [{"m": "sf_permits_per_1k", "html": "<span class=\"mn\">SF Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>Single-family per 1,000 residents</span>", "src": "Census"}, {"m": "mf_permits_per_1k", "html": "<span class=\"mn\">MF Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>Multi-family per 1,000 residents</span>", "src": "Census"}, {"m": "total_permits_per_1k", "html": "<span class=\"mn\">Total Permits per 1K</span><span class=\"md\"><span class=\"src-tag\">Census</span>All permits per 1,000 residents</span>", "src": "Census"}]}, {"name": "Housing Stock", "items": [{"m": "median_year_built", "html": "<span class=\"mn\">Median Year Built</span><span class=\"md\"><span class=\"src-tag\">Census</span>States, counties &amp; National</span>", "src": "Census"}, {"m": "pct_pre_1960", "html": "<span class=\"mn\">Housing Stock by Age</span><span class=\"md\"><span class=\"src-tag\">Census</span>% built before 1960</span>", "src": "Census"}]}, {"name": "Distress", "items": [{"m": "tax_delinquent", "html": "<span class=\"mn\">Tax Delinquent</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Tax delinquent properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-delinquent\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "tax_del_pct", "html": "<span class=\"mn\">Tax Delinquent %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Tax delinquent as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#tax-delinquent-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "foreclosures", "html": "<span class=\"mn\">Foreclosures</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Pre-foreclosures + bank-owned + auctions</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pre-foreclosure\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "foreclosures_pct", "html": "<span class=\"mn\">Foreclosures %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Foreclosures as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#pre-foreclosure-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "upside_down", "html": "<span class=\"mn\">Underwater</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Properties with negative equity</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#underwater\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "upside_down_pct", "html": "<span class=\"mn\">Underwater %</span><span class=\"md\"><span class=\"src-tag\">PropStream</span>Underwater as % of total properties</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#underwater-pct\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "PropStream"}, {"m": "fc_starts", "html": "<span class=\"mn\">Foreclosure Starts</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · monthly since 2000</span>", "src": "ICE"}, {"m": "mortgage_dq_rate", "html": "<span class=\"mn\">Mortgage Delinquency Rate</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · monthly since 2002</span>", "src": "ICE"}, {"m": "noncurrent", "html": "<span class=\"mn\">Homeowners Behind or in Foreclosure</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · 30+ days late or in foreclosure</span>", "src": "ICE"}, {"m": "noncurrent_pct", "html": "<span class=\"mn\">Homeowners Behind or in Foreclosure %</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · 30+ days late or in foreclosure</span>", "src": "ICE"}, {"m": "fc_inventory", "html": "<span class=\"mn\">Homes in Foreclosure</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · Loans in active foreclosure</span>", "src": "ICE"}, {"m": "fc_inventory_pct", "html": "<span class=\"mn\">Homes in Foreclosure %</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · Loans in active foreclosure</span>", "src": "ICE"}, {"m": "dq_90plus", "html": "<span class=\"mn\">Mortgages 90+ Days Behind</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · 90+ days late, not yet in foreclosure</span>", "src": "ICE"}, {"m": "dq_90plus_pct", "html": "<span class=\"mn\">Mortgages 90+ Days Behind %</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · 90+ days late, not yet in foreclosure</span>", "src": "ICE"}, {"m": "underwater_q3", "html": "<span class=\"mn\">Underwater Homeowners</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · owe more than the home is worth</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#ice-underwater\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "ICE"}, {"m": "underwater_pct", "html": "<span class=\"mn\">Underwater Homeowners %</span><span class=\"md\"><span class=\"src-tag\">ICE</span>National only · owe more than the home is worth</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#ice-underwater\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "ICE"}, {"m": "fha_epd_pct", "html": "<span class=\"mn\">FHA Loans Missing Payments Right Away</span><span class=\"md\"><span class=\"src-tag\">HUD</span>National only · by year made, 2015–2026</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#fha-by-year\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "HUD"}, {"m": "fha_sdq_pct", "html": "<span class=\"mn\">FHA Loans Seriously Behind Today</span><span class=\"md\"><span class=\"src-tag\">HUD</span>National only · by year made, as of Aug 2026</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#fha-by-year\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "HUD"}, {"m": "cfpb_dq_30_89_count", "html": "<span class=\"mn\">Mortgages 30–89 Days Late</span><span class=\"md\"><span class=\"src-tag\">CFPB</span>Est. mortgages 30 to 89 days past due</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cfpb-mortgages-behind\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "CFPB"}, {"m": "cfpb_dq_30_89_pct", "html": "<span class=\"mn\">Mortgages 30–89 Days Late %</span><span class=\"md\"><span class=\"src-tag\">CFPB</span>Share of mortgages 30 to 89 days past due</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cfpb-mortgages-behind\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "CFPB"}, {"m": "cfpb_dq_90_plus_count", "html": "<span class=\"mn\">Mortgages 90+ Days Late</span><span class=\"md\"><span class=\"src-tag\">CFPB</span>Est. mortgages 90 or more days past due</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cfpb-mortgages-behind\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "CFPB"}, {"m": "cfpb_dq_90_plus_pct", "html": "<span class=\"mn\">Mortgages 90+ Days Late %</span><span class=\"md\"><span class=\"src-tag\">CFPB</span>Share of mortgages 90 or more days past due</span><a class=\"metric-help\" href=\"/ohio-housing-data-methodology#cfpb-mortgages-behind\" target=\"_blank\" onclick=\"event.stopPropagation()\">?</a>", "src": "CFPB"}]}];
 // ===== Metric menu (one list -> map sidebar, chart sidebar, both phone dropdowns) =====
 // Both menus are built from METRIC_MENU so they always show the same metrics, order and look.
 // YOY versions are not separate rows: the "Current | YOY change" switch flips every row.
@@ -807,6 +807,9 @@ const METRICS = {
   upside_down_pct:{label:'Underwater %',      fmt:v=>v.toFixed(2)+'%',              lo:'Lower', hi:'Higher'},
   fc_starts:      {label:'Foreclosure Starts', fmt:v=>Math.round(v).toLocaleString(), lo:'Fewer', hi:'More'},
   mortgage_dq_rate:{label:'Mortgage Delinquency Rate', fmt:v=>v.toFixed(2)+'%', lo:'Lower', hi:'Higher'},
+  cfpb_dq_30_89_count:{label:'Mortgages 30–89 Days Late', fmt:v=>Math.round(v).toLocaleString(), lo:'Lower', hi:'Higher'},
+  cfpb_dq_90_plus_count:{label:'Mortgages 90+ Days Late', fmt:v=>Math.round(v).toLocaleString(), lo:'Lower', hi:'Higher'},
+  cfpb_dq_30_89_pct:{label:'Mortgages 30–89 Days Late %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
   cfpb_dq_90_plus_pct:{label:'Mortgages 90+ Days Late %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
   noncurrent:{label:'Homeowners Behind or in Foreclosure', fmt:v=>v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1000)+'K', lo:'Fewer', hi:'More'},
   fc_inventory:{label:'Homes in Foreclosure', fmt:v=>v>=1e6?(v/1e6).toFixed(2)+'M':Math.round(v/1000)+'K', lo:'Fewer', hi:'More'},
@@ -814,10 +817,10 @@ const METRICS = {
   underwater_q3:{label:'Underwater Homeowners', fmt:v=>v>=1e6?(v/1e6).toFixed(1)+'M':Math.round(v/1000)+'K', lo:'Fewer', hi:'More'},
   fha_epd_pct:{label:'FHA Loans Missing Payments Right Away (FY2026 loans)', fmt:v=>v.toFixed(2)+'%', lo:'Lower', hi:'Higher'},
   fha_sdq_pct:{label:'FHA Loans Seriously Behind (2023 loans, highest)', fmt:v=>v.toFixed(2)+'%', lo:'Lower', hi:'Higher'},
-  noncurrent_pct:{label:'Homeowners Behind or in Foreclosure (% of mortgages)', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
-  fc_inventory_pct:{label:'Homes in Foreclosure (% of mortgages)', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
-  dq_90plus_pct:{label:'Mortgages 90+ Days Behind (% of mortgages)', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
-  underwater_pct:{label:'Underwater Homeowners (% of mortgages)', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
+  noncurrent_pct:{label:'Homeowners Behind or in Foreclosure %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
+  fc_inventory_pct:{label:'Homes in Foreclosure %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
+  dq_90plus_pct:{label:'Mortgages 90+ Days Behind %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
+  underwater_pct:{label:'Underwater Homeowners %', fmt:v=>v.toFixed(1)+'%', lo:'Lower', hi:'Higher'},
   cancellations: {label:'Cancellations (Redfin)', fmt:v=>Math.round(v).toLocaleString(), lo:'Fewer', hi:'More'},
   cancellation_pct:            {label:'Cancellation Rate %',    fmt:v=>v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
   cancellation_pct_yoy:         {label:'Cancellation Rate YOY %', fmt:v=>v.toFixed(1)+'%', lo:'Declining', hi:'Growing'},
@@ -894,7 +897,7 @@ const METRIC_MODES = {
   cash_pct: ['national','metro'], down_payment_pct: ['national','metro'],
   fha_pct: ['national','metro'], va_pct: ['national','metro'],
   investor_purchases: ['national','metro'], investor_market_share: ['national','metro'],
-  fc_starts: ['national'], mortgage_dq_rate: ['national'], noncurrent: ['national'], fc_inventory: ['national'], dq_90plus: ['national'], underwater_q3: ['national'], fha_epd_pct: ['national'], fha_sdq_pct: ['national'], cfpb_dq_90_plus_pct: ['national','state'],
+  fc_starts: ['national'], mortgage_dq_rate: ['national'], noncurrent: ['national'], fc_inventory: ['national'], dq_90plus: ['national'], underwater_q3: ['national'], fha_epd_pct: ['national'], fha_sdq_pct: ['national'], cfpb_dq_30_89_count: ['national','state'], cfpb_dq_90_plus_count: ['national','state'], cfpb_dq_30_89_pct: ['national','state'], cfpb_dq_90_plus_pct: ['national','state'], noncurrent_pct: ['national'], fc_inventory_pct: ['national'], dq_90plus_pct: ['national'], underwater_pct: ['national'],
   luxury_median_sale_price: ['national','state','metro'], luxury_median_sale_price_yoy: ['national','state','metro'],
   luxury_median_dom: ['national','state','metro'], luxury_median_dom_yoy: ['national','state','metro'],
   luxury_active_listings: ['national','state','metro'], luxury_active_listings_yoy: ['national','state','metro'],
@@ -957,129 +960,14 @@ let DATA = [], dataMap = {}, mapMetric = 'zhvi', chartMetric = 'zhvi', map, popu
 let chartSliderStartYr = null, chartSliderEndYr = null, _chartHistoryFull = null, _chartCounty = null, _chartCmetric = null, _chartIsZip = false;
 let _chartSliderRedraw = null; // set by charts other than the monthly bar chart that use the year slider
 
-// --- FHA by year the loan was made (HUD): early payment default + serious delinquency by cohort ---
+// --- FHA by year the loan was made (HUD) — standard bar chart ---
 const FHA_METRICS = new Set(['fha_epd_pct','fha_sdq_pct']);
-let _fhaEpdMode = 'all', _fhaLast = null;
-function _fhaSetMode(mode) {
-  _fhaEpdMode = mode;
-  document.querySelectorAll('#fha-mode-toggle button').forEach(b => {
-    const on = b.dataset.mode === mode;
-    b.style.background = on ? '#0d1e42' : 'transparent';
-    b.style.color = on ? '#fff' : '#0d1e42';
-  });
-  if (_fhaLast && chartMetric === 'fha_epd_pct') drawFhaChart(_fhaLast.name, 'fha_epd_pct', _fhaLast.d);
-}
-function _fhaInitToggle() {
-  const lbl = document.getElementById('chart-label'), tg = document.getElementById('fha-mode-toggle');
-  if (!lbl || !tg) return;
-  const sync = () => { tg.style.display = chartMetric === 'fha_epd_pct' ? 'inline-flex' : 'none'; };
-  new MutationObserver(sync).observe(lbl, {childList: true, characterData: true, subtree: true});
-  sync();
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _fhaInitToggle); else _fhaInitToggle();
-function drawFhaChart(name, cmetric, d) {
-  chartMetric = cmetric;
-  _fhaLast = {name, d};
-  const sliderWrap = document.getElementById('chart-slider-wrap');
-  if (sliderWrap) sliderWrap.style.display = 'none';
-  const _rhBtn = document.getElementById('btn-record-high');
-  if (_rhBtn) { _rhBtn.style.display = 'none'; _rhBtn.classList.remove('active'); }
-  const isEpd = cmetric === 'fha_epd_pct';
-  const title = isEpd ? 'FHA Loans Missing Payments Right Away (by year made)' : 'FHA Loans Seriously Behind Today (by year made)';
-  const _utm = document.getElementById('ut-metric'); if (_utm) _utm.textContent = title;
-  const lsvg = d3.select('#line-chart');
-  lsvg.selectAll('*').remove(); lsvg.on('click', null);
-  _dismissClickCard = null;
-  const W = lsvg.node().getBoundingClientRect().width || 760;
-  const H = lsvg.node().clientHeight || 600;
-  lsvg.attr('viewBox', `0 0 ${W} ${H}`);
+function _fhaRows(d, cmetric) {
   const L = (d && d.latest) || {};
-  const src = isEpd ? L.fha_epd_by_fy : L.fha_sdq_by_cohort;
-  if (name !== 'United States' || !src || !src.length) {
-    document.getElementById('chart-label').textContent = title + ' — ' + name;
-    lsvg.append('text').attr('x', W/2).attr('y', H/2).attr('text-anchor','middle').attr('font-family','Montserrat')
-      .attr('font-size','13px').attr('fill','rgba(0,0,0,0.45)').text('This FHA data is national only — switch to the National view to see it.');
-    return;
-  }
-  const modeName = {all:'all loans', purchase:'purchase loans', refinance:'refinance loans'}[_fhaEpdMode];
-  const rows = isEpd
-    ? src.map(r => ({x: String(r.fy), v: r[_fhaEpdMode], hot: r.fy >= 2022 && r.fy <= 2025, note: r.fy === 2026 ? 'FY2026 = loans made through Feb 2026' : ''}))
-    : src.map(r => ({x: r.cohort, v: r.sdq, share: r.share}));
-  if (!isEpd) { const mx = d3.max(rows, r => r.v); rows.forEach(r => { r.hot = r.v === mx; }); }
-  document.getElementById('chart-label').textContent = title + ' — United States' + (isEpd ? ' (fiscal years 2015–2026, ' + modeName + ')' : ' (as of Aug 2026)');
-
-  const phone = W < 520;
-  const m = {top: 30, right: phone ? 10 : 30, bottom: 64, left: phone ? 40 : 56};
-  const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
-  const g = lsvg.append('g').attr('transform', `translate(${m.left},${m.top})`);
-  const x = d3.scaleBand().domain(rows.map(r => r.x)).range([0, iw]).padding(0.22);
-  const y = d3.scaleLinear().domain([0, d3.max(rows, r => r.v) * 1.18]).nice().range([ih, 0]);
-  y.ticks(5).forEach(t => g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(t)).attr('y2',y(t)).attr('stroke','rgba(0,0,0,0.1)'));
-  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat(v => v + '%'))
-    .call(ax => ax.select('.domain').remove())
-    .selectAll('text').attr('fill','rgba(0,0,0,0.65)').attr('font-size','12px').attr('font-family','Montserrat').attr('dx','-6');
-  g.append('g').attr('transform', `translate(0,${ih})`).call(d3.axisBottom(x).tickSize(0))
-    .call(ax => ax.select('.domain').remove())
-    .selectAll('text').attr('fill','rgba(0,0,0,0.65)').attr('font-size', phone ? '9px' : '11px').attr('font-family','Montserrat').attr('font-weight','600').attr('dy','1.2em');
-  const RED = '#d62828', NAVY = '#1a5296';
-  g.selectAll('.fha-bar').data(rows).join('rect').attr('class','fha-bar')
-    .attr('x', r => x(r.x)).attr('width', x.bandwidth()).attr('y', r => y(r.v)).attr('height', r => ih - y(r.v))
-    .attr('rx', 3).attr('fill', r => r.hot ? RED : NAVY).attr('opacity', r => r.hot ? 1 : 0.8);
-  if (!phone) g.selectAll('.fha-lbl').data(rows).join('text').attr('class','fha-lbl')
-    .attr('x', r => x(r.x) + x.bandwidth()/2).attr('y', r => y(r.v) - 6).attr('text-anchor','middle')
-    .attr('font-family','Montserrat').attr('font-size','11px').attr('font-weight','800').attr('fill', r => r.hot ? RED : '#0d1e42')
-    .text(r => r.v.toFixed(2) + '%');
-  const note = isEpd
-    ? 'Missed 3+ of the first 6 payments. Red = loans made in 2022–2025. FY2026 = loans made through Feb 2026. Source: HUD FHA Annual Report to Congress FY2026, Table B-20.'
-    : 'Snapshot as of Aug 2026 — newer loans (2025–2026) have had less time to fall behind. 90+ days late, in foreclosure or bankruptcy. Source: HUD FHA Single Family Loan Performance Trends, Aug 2026, Table 3.';
-  const nt = g.append('text').attr('x', 0).attr('y', ih + 40).attr('font-family','Montserrat').attr('font-size','10.5px').attr('fill','rgba(0,0,0,0.55)');
-  const words = note.split(' '); let line = '', ln = 0; const maxC = Math.floor(iw / 5.8);
-  words.forEach(w => { if ((line + ' ' + w).length > maxC) { nt.append('tspan').attr('x',0).attr('dy', ln++ ? '1.25em' : 0).text(line); line = w; } else line = line ? line + ' ' + w : w; });
-  nt.append('tspan').attr('x',0).attr('dy', ln ? '1.25em' : 0).text(line);
-
-  // Hover card
-  const card = g.append('g').style('opacity',0).style('pointer-events','none');
-  const cr = card.append('rect').attr('rx',10).attr('fill','rgba(13,30,66,0.95)');
-  const ct = [0,1,2].map(i => card.append('text').attr('font-family','Montserrat').attr('font-size', i ? '13px' : '12px')
-    .attr('font-weight', i ? '800' : '700').attr('fill', i ? '#fff' : 'rgba(255,255,255,0.6)'));
-  g.selectAll('.fha-hit').data(rows).join('rect').attr('class','fha-hit')
-    .attr('x', r => x(r.x) - x.step()*x.paddingInner()/2).attr('width', x.step()).attr('y', 0).attr('height', ih)
-    .attr('fill','transparent').style('cursor','pointer')
-    .on('mouseenter touchstart', function (ev, r) {
-      const lines = isEpd
-        ? ['FY' + r.x + ' loans' + (r.note ? ' (through Feb 2026)' : ''), r.v.toFixed(2) + '% missed payments early', modeName]
-        : [r.x === 'pre-2011' ? 'Loans made before 2011' : r.x + ' loans', r.v.toFixed(2) + '% seriously behind', r.share.toFixed(2) + '% of active FHA loans'];
-      lines.forEach((t, i) => ct[i].text(t).attr('x', 14).attr('y', 22 + i * 20));
-      const cw = 230, ch = 72;
-      cr.attr('width', cw).attr('height', ch);
-      const cx = x(r.x) + x.bandwidth()/2;
-      card.attr('transform', `translate(${cx + 12 + cw > iw ? cx - 12 - cw : cx + 12},${Math.max(0, y(r.v) - ch - 8)})`).style('opacity', 1);
-    })
-    .on('mouseleave touchend', () => card.style('opacity', 0));
+  if (cmetric === 'fha_epd_pct') return (L.fha_epd_by_fy || []).filter(r => r.all != null).map(r => ({date: r.fy + '-06', fha_epd_pct: r.all}));
+  return (L.fha_sdq_by_cohort || []).filter(r => r.sdq != null).map(r => ({date: (r.cohort === 'pre-2011' ? '2010 & earlier' : r.cohort) + '-06', fha_sdq_pct: r.sdq}));
 }
 
-// --- ICE count / % of mortgages toggle (noncurrent, fc_inventory, dq_90plus, underwater_q3) ---
-const ICE_PCT = {noncurrent:'noncurrent_pct', fc_inventory:'fc_inventory_pct', dq_90plus:'dq_90plus_pct', underwater_q3:'underwater_pct'};
-const ICE_TOGGLE_KEYS = new Set(Object.keys(ICE_PCT).concat(Object.values(ICE_PCT)));
-let _iceMode = 'count', _iceLast = null;
-function _iceField(m) { return (_iceMode === 'pct' && ICE_PCT[m]) ? ICE_PCT[m] : m; }
-function _iceSetMode(mode) {
-  _iceMode = mode;
-  document.querySelectorAll('#ice-mode-toggle button').forEach(b => {
-    const on = b.dataset.mode === mode;
-    b.style.background = on ? '#0d1e42' : 'transparent';
-    b.style.color = on ? '#fff' : '#0d1e42';
-  });
-  if (_iceLast && ICE_TOGGLE_KEYS.has(chartMetric)) renderStateChart(_iceLast.name, _iceLast.cmetric, _iceLast.d);
-}
-function _iceInitToggle() {
-  const lbl = document.getElementById('chart-label'), tg = document.getElementById('ice-mode-toggle');
-  if (!lbl || !tg) return;
-  const sync = () => { tg.style.display = ICE_TOGGLE_KEYS.has(chartMetric) ? 'inline-flex' : 'none'; };
-  new MutationObserver(sync).observe(lbl, {childList: true, characterData: true, subtree: true});
-  sync();
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _iceInitToggle); else _iceInitToggle();
 let mapMode = 'county', ZIP_DATA = [], zipDataMap = {}, zipDataLoaded = false, zipHistoryCache = {}, selectedZip = null, zipHoveredId = null;
 let NATIONAL_DATA = null, nationalDataLoaded = false;
 // ZIP mode is state-scoped nationally: ~33,791 ZCTA boundaries is too much to hand Mapbox
@@ -1110,142 +998,6 @@ let NATIONAL_STATES = [], nationalStatesMap = {}, nationalStatesLoaded = false, 
 let NATIONAL_RATES = null, nationalRatesLoaded = false;
 let _dismissClickCard = null; // set by active chart to vanish pinned tooltip
 
-// --- CFPB "Mortgages Behind" — monthly % of mortgages 30-89 and 90+ days late (CFPB Mortgage Performance Trends) ---
-const CFPB_METRIC = 'cfpb_dq_90_plus_pct';
-let _cfpbUsHist = null, _cfpbUsLoading = false;
-function _cfpbUsHistory() {
-  if (typeof NATIONAL_DATA !== 'undefined' && NATIONAL_DATA && NATIONAL_DATA.history) return NATIONAL_DATA.history;
-  return _cfpbUsHist;
-}
-function _cfpbLoadUs(onDone) {
-  if (_cfpbUsHistory() || _cfpbUsLoading) return;
-  _cfpbUsLoading = true;
-  const K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tZXJxd2pmcm5tenFnZHBncnlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzOTIwNjcsImV4cCI6MjA5NTk2ODA2N30.aNUfPbiTdURkO6gbDBo7BGyJ1m_AH6vKh8eoEkZjZNI';
-  fetch('https://nmerqwjfrnmzqgdpgrys.supabase.co/rest/v1/us_national?select=history&id=eq.1', {headers: {'apikey': K, 'Authorization': 'Bearer ' + K}})
-    .then(r => r.json()).then(rows => { _cfpbUsHist = (rows && rows[0] && rows[0].history) || []; onDone && onDone(); })
-    .catch(() => { _cfpbUsHist = []; });
-}
-const _cfpbMo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-function _cfpbMonthName(ym) { return ym ? _cfpbMo[parseInt(ym.slice(5,7),10)-1] + ' ' + ym.slice(0,4) : ''; }
-function _cfpbFillAsOf(ym) {
-  if (!ym) return;
-  document.querySelectorAll('.cfpb-asof').forEach(el => { el.textContent = ' · as of ' + _cfpbMonthName(ym); });
-}
-(function () {
-  const K = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tZXJxd2pmcm5tenFnZHBncnlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzOTIwNjcsImV4cCI6MjA5NTk2ODA2N30.aNUfPbiTdURkO6gbDBo7BGyJ1m_AH6vKh8eoEkZjZNI';
-  fetch('https://nmerqwjfrnmzqgdpgrys.supabase.co/rest/v1/us_national?select=m:latest->>cfpb_dq_month&id=eq.1', {headers: {'apikey': K, 'Authorization': 'Bearer ' + K}})
-    .then(r => r.json()).then(rows => { const ym = rows && rows[0] && rows[0].m; if (!ym) return; _cfpbFillAsOf(ym); setTimeout(() => _cfpbFillAsOf(ym), 3000); })
-    .catch(() => {});
-})();
-function drawCfpbChart(name, hist, isUS) {
-  chartMetric = CFPB_METRIC;
-  const sliderWrap = document.getElementById('chart-slider-wrap');
-  if (sliderWrap) sliderWrap.style.display = 'none';
-  const _rhBtn = document.getElementById('btn-record-high');
-  if (_rhBtn) { _rhBtn.style.display = 'none'; _rhBtn.classList.remove('active'); }
-  const _utm = document.getElementById('ut-metric'); if (_utm) _utm.textContent = 'Mortgages Behind';
-  const lsvg = d3.select('#line-chart');
-  lsvg.selectAll('*').remove(); lsvg.on('click', null);
-  _dismissClickCard = null;
-  const W = lsvg.node().getBoundingClientRect().width || 760;
-  const H = lsvg.node().clientHeight || 600;
-  const rows = (hist || []).filter(r => r && r.date && r.cfpb_dq_90_plus_pct != null).slice().sort((a,b) => a.date < b.date ? -1 : 1);
-  if (!rows.length) {
-    document.getElementById('chart-label').textContent = 'Mortgages Behind — ' + name;
-    lsvg.attr('viewBox', `0 0 ${W} ${H}`).append('text').attr('x', W/2).attr('y', H/2).attr('text-anchor','middle')
-      .attr('font-family','Montserrat').attr('font-size','13px').attr('fill','rgba(0,0,0,0.45)')
-      .text('CFPB mortgage data is not available for ' + name + '. It covers states, larger counties and larger metros.');
-    return;
-  }
-  const first = rows[0].date, last = rows[rows.length-1].date;
-  _cfpbFillAsOf(last);
-  document.getElementById('chart-label').textContent = 'Mortgages Behind — ' + name + ' (' + _cfpbMonthName(first) + '–' + _cfpbMonthName(last) + ')';
-
-  let usRows = [];
-  if (!isUS) {
-    const uh = _cfpbUsHistory();
-    if (uh) usRows = uh.filter(r => r && r.date && r.cfpb_dq_90_plus_pct != null && r.date >= first && r.date <= last).sort((a,b) => a.date < b.date ? -1 : 1);
-    else _cfpbLoadUs(() => { if (chartMetric === CFPB_METRIC) drawCfpbChart(name, hist, isUS); });
-  }
-  const usBy = {}; usRows.forEach(r => { usBy[r.date] = r.cfpb_dq_90_plus_pct; });
-
-  const phone = W < 520;
-  const m = {top: phone ? 58 : 44, right: phone ? 16 : 56, bottom: 32, left: phone ? 44 : 62};
-  const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
-  lsvg.attr('viewBox', `0 0 ${W} ${H}`);
-  const g = lsvg.append('g').attr('transform', `translate(${m.left},${m.top})`);
-  const pd = s => new Date(+s.slice(0,4), +s.slice(5,7)-1, 1);
-  const x = d3.scaleTime().domain([pd(first), pd(last)]).range([0, iw]);
-  const yMax = d3.max([d3.max(rows, r => Math.max(r.cfpb_dq_90_plus_pct, r.cfpb_dq_30_89_pct != null ? r.cfpb_dq_30_89_pct : 0)), d3.max(usRows, r => r.cfpb_dq_90_plus_pct) || 0]);
-  const y = d3.scaleLinear().domain([0, yMax * 1.15]).nice().range([ih, 0]);
-
-  y.ticks(5).forEach(t => g.append('line').attr('x1',0).attr('x2',iw).attr('y1',y(t)).attr('y2',y(t)).attr('stroke','rgba(0,0,0,0.1)'));
-  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat(v => v.toFixed(1) + '%'))
-    .call(ax => ax.select('.domain').remove())
-    .selectAll('text').attr('fill','rgba(0,0,0,0.65)').attr('font-size','12px').attr('font-family','Montserrat').attr('dx','-6');
-  g.append('text').attr('transform','rotate(-90)').attr('x', -ih/2).attr('y', -m.left + 12).attr('text-anchor','middle')
-    .attr('font-family','Montserrat').attr('font-size','11px').attr('fill','rgba(0,0,0,0.5)').text('% of mortgages');
-  g.append('g').attr('transform', `translate(0,${ih})`)
-    .call(d3.axisBottom(x).ticks(d3.timeYear.every(phone ? 4 : 2)).tickSize(0).tickFormat(d3.timeFormat('%Y')))
-    .call(ax => ax.select('.domain').remove())
-    .selectAll('text').attr('fill','rgba(0,0,0,0.65)').attr('font-size','11px').attr('font-family','Montserrat').attr('font-weight','600').attr('dy','1.2em');
-
-  const RED = '#d62828', LIGHT = '#f4a261', GRAY = '#8a939b';
-  const mk = key => d3.line().defined(r => r[key] != null).x(r => x(pd(r.date))).y(r => y(r[key])).curve(d3.curveMonotoneX);
-  if (usRows.length) g.append('path').datum(usRows).attr('d', mk('cfpb_dq_90_plus_pct')).attr('fill','none').attr('stroke',GRAY).attr('stroke-width',1.5).attr('stroke-dasharray','5,4');
-  g.append('path').datum(rows).attr('d', mk('cfpb_dq_30_89_pct')).attr('fill','none').attr('stroke',LIGHT).attr('stroke-width',2);
-  g.append('path').datum(rows).attr('d', mk('cfpb_dq_90_plus_pct')).attr('fill','none').attr('stroke',RED).attr('stroke-width',2.8);
-
-  // Peak and latest labels on the 90+ line
-  const peak = rows.reduce((a, b) => b.cfpb_dq_90_plus_pct > a.cfpb_dq_90_plus_pct ? b : a);
-  const lastRow = rows[rows.length-1];
-  [[peak, 'Peak ' + peak.cfpb_dq_90_plus_pct.toFixed(1) + '% (' + _cfpbMonthName(peak.date) + ')', 'start'],
-   [lastRow, lastRow.cfpb_dq_90_plus_pct.toFixed(1) + '%', 'end']].forEach(([r, txt, anc]) => {
-    const cx = x(pd(r.date)), cy = y(r.cfpb_dq_90_plus_pct);
-    g.append('circle').attr('cx',cx).attr('cy',cy).attr('r',4.5).attr('fill',RED).attr('stroke','#fff').attr('stroke-width',2);
-    g.append('text').attr('x', anc === 'start' ? cx + 8 : cx).attr('y', cy - 12).attr('text-anchor', anc)
-      .attr('font-family','Montserrat').attr('font-size','13px').attr('font-weight','900').attr('fill','#0d1e42')
-      .style('paint-order','stroke').style('stroke','#fff').style('stroke-width','4px').style('stroke-linejoin','round').text(txt);
-  });
-
-  // Legend
-  const items = [[RED, '90+ days late', false], [LIGHT, '30–89 days late', false]];
-  if (usRows.length) items.push([GRAY, 'U.S. 90+ days late', true]);
-  let lx = 0, ly = -m.top + 14;
-  items.forEach(([c, t, dash]) => {
-    const w = t.length * 6.6 + 34;
-    if (lx + w > iw && lx > 0) { lx = 0; ly += 18; }
-    g.append('line').attr('x1',lx).attr('x2',lx+20).attr('y1',ly).attr('y2',ly).attr('stroke',c).attr('stroke-width',3).attr('stroke-dasharray', dash ? '5,3' : null);
-    g.append('text').attr('x',lx+26).attr('y',ly+4).attr('font-family','Montserrat').attr('font-size','11px').attr('font-weight','600').attr('fill','rgba(0,0,0,0.7)').text(t);
-    lx += w;
-  });
-
-  // Hover: month + both values (+ U.S.)
-  const hl = g.append('line').attr('y1',0).attr('y2',ih).attr('stroke','rgba(13,30,66,0.35)').style('opacity',0);
-  const dot = g.append('circle').attr('r',5).attr('fill',RED).attr('stroke','#fff').attr('stroke-width',2).style('opacity',0);
-  const card = g.append('g').style('opacity',0).style('pointer-events','none');
-  const cr = card.append('rect').attr('rx',10).attr('fill','rgba(13,30,66,0.95)');
-  const cl = [0,1,2,3].map(i => card.append('text').attr('font-family','Montserrat').attr('font-size', i === 0 ? '12px' : '13px')
-    .attr('font-weight', i === 0 ? '700' : '800').attr('fill', i === 0 ? 'rgba(255,255,255,0.6)' : '#fff'));
-  const bis = d3.bisector(r => pd(r.date)).center;
-  g.append('rect').attr('width',iw).attr('height',ih).attr('fill','transparent').style('cursor','crosshair')
-    .on('mousemove touchmove', function (ev) {
-      const [mx] = d3.pointer(ev.touches ? ev.touches[0] : ev, this);
-      const r = rows[Math.max(0, Math.min(rows.length-1, bis(rows, x.invert(mx))))];
-      const cx = x(pd(r.date));
-      hl.attr('x1',cx).attr('x2',cx).style('opacity',1);
-      dot.attr('cx',cx).attr('cy',y(r.cfpb_dq_90_plus_pct)).style('opacity',1);
-      const lines = [_cfpbMonthName(r.date), '90+ days late: ' + r.cfpb_dq_90_plus_pct.toFixed(1) + '%',
-        '30–89 days late: ' + (r.cfpb_dq_30_89_pct != null ? r.cfpb_dq_30_89_pct.toFixed(1) + '%' : '—'),
-        usBy[r.date] != null ? 'U.S. 90+: ' + usBy[r.date].toFixed(1) + '%' : ''];
-      lines.forEach((t, i) => cl[i].text(t).attr('x', 14).attr('y', 22 + i * 20));
-      const cw = 190, ch = lines[3] ? 92 : 72;
-      cr.attr('width', cw).attr('height', ch);
-      const tx = cx + 14 + cw > iw ? cx - 14 - cw : cx + 14;
-      card.attr('transform', `translate(${tx},${Math.max(0, Math.min(ih - ch, y(r.cfpb_dq_90_plus_pct) - ch/2))})`).style('opacity',1);
-    })
-    .on('mouseleave touchend', () => { hl.style('opacity',0); dot.style('opacity',0); card.style('opacity',0); });
-}
 
 // Diverging peach→sage→blue (matches reference map exactly)
 // Low = warm peach/salmon | Mid = muted sage green | High = steel blue
@@ -1338,7 +1090,7 @@ const PALETTE_NORM  = ['#7a1420','#b5262f','#d9594f','#edb3ad','#f7f7f7','#d1e5f
 const PALETTE_INV   = ['#2166ac','#4393c3','#92c5de','#d1e5f0','#f7f7f7','#edb3ad','#d9594f','#b5262f','#7a1420'];
 const PALETTE_DANGER = ['#1a7d3c','#4ba35f','#8ec78f','#c8e5c0','#f7f7f7','#fddbc7','#f4a582','#d6604d','#b2182b'];
 // DANGER_METRICS: "high value = bad" metrics that should render green (low/healthy) → red (high/problem)
-const DANGER_METRICS = new Set(['fha_epd_pct','fha_sdq_pct','noncurrent_pct','fc_inventory_pct','dq_90plus_pct','underwater_pct','underwater_q3','cfpb_dq_90_plus_pct','cancellations','fc_starts','mortgage_dq_rate','noncurrent','fc_inventory','dq_90plus','price_reduced_pct','cancellation_pct','tax_delinquent','tax_del_pct','foreclosures','foreclosures_pct','upside_down','upside_down_pct','days_on_market_yoy']);
+const DANGER_METRICS = new Set(['cfpb_dq_30_89_count','cfpb_dq_90_plus_count','cfpb_dq_30_89_pct','fha_epd_pct','fha_sdq_pct','noncurrent_pct','fc_inventory_pct','dq_90plus_pct','underwater_pct','underwater_q3','cfpb_dq_90_plus_pct','cancellations','fc_starts','mortgage_dq_rate','noncurrent','fc_inventory','dq_90plus','price_reduced_pct','cancellation_pct','tax_delinquent','tax_del_pct','foreclosures','foreclosures_pct','upside_down','upside_down_pct','days_on_market_yoy']);
 const INVERTED_YOY_METRICS = new Set(['days_on_market_yoy']); // positive change is BAD for these
 const PALETTE_DIST  = ['#fff5f0','#fee0d2','#fcbba1','#fc9272','#fb6a4a','#ef3b2c','#cb181d','#a50f15','#67000d'];
 
@@ -1883,7 +1635,7 @@ function fmtAxisCompact(cmetric) {
 function sourceForMetric(m) {
   const base = YOY_BASE[m] || m;
   if (base==='fha_epd_pct'||base==='fha_sdq_pct') return '<a href="https://www.hud.gov/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">HUD FHA</a>';
-  if (base==='cfpb_dq_90_plus_pct') return '<a href="https://www.consumerfinance.gov/data-research/mortgage-performance-trends/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">CFPB Mortgage Performance Trends</a>';
+  if (/^cfpb_dq_/.test(base)) return '<a href="https://www.consumerfinance.gov/data-research/mortgage-performance-trends/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">CFPB Mortgage Performance Trends</a>';
   if (base==='zhvi'||base==='zhvi_condo'||base==='zori') return '<a href="https://www.zillow.com/research/data/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">Zillow</a>';
   if (base==='median_property_tax'||base==='property_tax_rate') return '<a href="https://data.census.gov/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">Census ACS</a>';
   if (HOUSING_STOCK_METRICS.has(base)) return '<a href="https://data.census.gov/" target="_blank" rel="noopener" style="color:#c0392b;text-decoration:none">Census ACS</a>';
@@ -2331,7 +2083,6 @@ function drawHousingStockAge(name, d, svg, W) {
 }
 
 function renderChart(county, cmetric) {
-  if (cmetric === CFPB_METRIC) { drawCfpbChart(county, []); return; }
   const d = dataMap[county];
   // County history is intentionally NOT in the initial national fetch (all 3,073 counties'
   // full history would be ~14MB — that's what broke the page before). Instead it's fetched
@@ -4398,8 +4149,11 @@ function openStateModal() {
 }
 
 function renderStateChart(name, cmetric, d) {
-  if (FHA_METRICS.has(cmetric)) { drawFhaChart(name, cmetric, d); return; }
-  if (cmetric === CFPB_METRIC) { drawCfpbChart(name, d && d.history, name === 'United States'); return; }
+  if (FHA_METRICS.has(cmetric)) {
+    drawAnnualBarChart(name, cmetric, _fhaRows(d, cmetric), true);
+    const _cl = document.getElementById('chart-label'); if (_cl) _cl.textContent = METRICS[cmetric].label.replace(/ \(.*\)$/, '') + ' — ' + name + ' (by year the loan was made)';
+    return;
+  }
   if (YOY_METRICS.has(cmetric)) {
     drawMonthlyBarChart(name, cmetric, getYOYRows(d, cmetric), true);
   } else if (cmetric === 'median_property_tax' || cmetric === 'property_tax_rate') {
@@ -4531,10 +4285,9 @@ function renderStateChart(name, cmetric, d) {
         }
       });
     }
-  } else if (cmetric === 'noncurrent' || cmetric === 'fc_inventory' || cmetric === 'dq_90plus') {
+  } else if (['noncurrent','fc_inventory','dq_90plus','noncurrent_pct','fc_inventory_pct','dq_90plus_pct'].includes(cmetric)) {
     // ICE year-end series: one point per year from December, plus the latest month as the last point
-    _iceLast = {name, cmetric, d};
-    const fld = _iceField(cmetric);
+    const fld = cmetric;
     const full = (d && d.history || []).filter(r => r[fld] != null && r.date);
     if (!full.length) { drawAnnualLineChart(name, fld, d.history, true); return; }
     const last = full[full.length-1];
@@ -4550,10 +4303,9 @@ function renderStateChart(name, cmetric, d) {
     };
     _chartSliderRedraw = draw;
     draw();
-  } else if (cmetric === 'fc_starts' || cmetric === 'mortgage_dq_rate' || cmetric === 'underwater_q3') {
+  } else if (['fc_starts','mortgage_dq_rate','underwater_q3','underwater_pct'].includes(cmetric)) {
     // National ICE series: same annual line chart, plus the year-range slider so a time window can be shown
-    _iceLast = {name, cmetric, d};
-    const fld = _iceField(cmetric);
+    const fld = cmetric;
     const full = (d && d.history || []).filter(r => r[fld] != null && r.date);
     if (!full.length) { drawAnnualLineChart(name, fld, d.history, true); return; }
     const anchor = full[full.length-1].date.slice(5,7);
@@ -5457,5 +5209,83 @@ function _mapLabel(metric, val, isYOY, isPayment) {
     } catch (e) { console.warn('rank', e); }
     out([]);
   };
+})();
+</script>
+<script>
+// Tooltip fit: widen any chart card so every line of text sits inside its box, and keep the box inside the chart.
+(function () {
+  function fitCards(svg) {
+    if (!svg || !svg.querySelectorAll) return;
+    const sb = svg.getBoundingClientRect(); if (!sb.width) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const scale = vb && vb.width ? vb.width / sb.width : 1;
+    svg.querySelectorAll('g.chart-card').forEach(function (card) {
+      try {
+        if (card.style.opacity === '0') return;
+        const rect = card.querySelector(':scope > rect'); if (!rect) return;
+        const rx = parseFloat(rect.getAttribute('x')) || 0, rw = parseFloat(rect.getAttribute('width')) || 0;
+        if (!rw) return;
+        let maxR = -Infinity, minL = Infinity;
+        card.querySelectorAll('text').forEach(function (t) {
+          if (!t.textContent.trim() || t.style.opacity === '0') return;
+          const b = t.getBBox(); maxR = Math.max(maxR, b.x + b.width); minL = Math.min(minL, b.x);
+        });
+        if (maxR === -Infinity) return;
+        const padL = Math.max(10, minL - rx);
+        const need = maxR + padL - (rx + rw);
+        if (need > 0.5) rect.setAttribute('width', rw + need);
+        const rb = rect.getBoundingClientRect();
+        let shift = 0;
+        if (rb.right > sb.right - 4) shift = (rb.right - (sb.right - 4)) * scale;
+        if (rb.left - shift / scale < sb.left + 2) shift = Math.max(0, (rb.left - sb.left - 2) * scale);
+        if (shift > 0.5) card.querySelectorAll('[x]').forEach(function (el) {
+          if (el.tagName.toLowerCase() === 'g') return;
+          el.setAttribute('x', (parseFloat(el.getAttribute('x')) || 0) - shift);
+        });
+      } catch (e) {}
+    });
+  }
+  ['mousemove', 'touchmove', 'click', 'mouseover'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      const svg = e.target && e.target.closest ? e.target.closest('svg') : null;
+      if (svg) { fitCards(svg); requestAnimationFrame(function () { fitCards(svg); }); }
+    }, true === false);
+  });
+})();
+</script>
+<script>
+// # / % button inside the chart window: one menu item per metric, the % version is one click away.
+(function () {
+  const PAIR = {cfpb_dq_30_89_count:'cfpb_dq_30_89_pct', cfpb_dq_90_plus_count:'cfpb_dq_90_plus_pct', noncurrent:'noncurrent_pct', fc_inventory:'fc_inventory_pct', dq_90plus:'dq_90plus_pct', underwater_q3:'underwater_pct', foreclosures:'foreclosures_pct', tax_delinquent:'tax_del_pct', upside_down:'upside_down_pct'};
+  const PCT = {}; Object.keys(PAIR).forEach(k => { PCT[PAIR[k]] = k; });
+  Object.keys(PCT).forEach(m => {
+    document.querySelectorAll('[data-metric="' + m + '"],[data-cmetric="' + m + '"]').forEach(b => { b.style.display = 'none'; });
+    document.querySelectorAll('option[value="' + m + '"]').forEach(o => o.remove());
+  });
+  const tg = document.getElementById('pct-toggle'); if (!tg) return;
+  const cur = () => { const t = document.querySelector('#chart-tabs .chart-tab.active'); return t ? t.dataset.cmetric : null; };
+  function sync() {
+    const m = cur();
+    if (!m || (!PAIR[m] && !PCT[m])) { tg.style.display = 'none'; return; }
+    tg.style.display = 'inline-flex';
+    tg.querySelectorAll('button').forEach(b => {
+      const on = (b.dataset.v === 'pct') === !!PCT[m];
+      b.style.background = on ? '#0d1e42' : 'transparent';
+      b.style.color = on ? '#fff' : '#0d1e42';
+    });
+  }
+  tg.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const m = cur(); if (!m) return;
+    const base = PCT[m] || m;
+    const want = b.dataset.v === 'pct' ? PAIR[base] : base;
+    if (want === m) return;
+    const t = document.querySelector('#chart-tabs .chart-tab[data-cmetric="' + want + '"]');
+    if (t) t.click();
+    sync();
+  });
+  const lbl = document.getElementById('chart-label');
+  if (lbl) new MutationObserver(() => setTimeout(sync, 0)).observe(lbl, {childList: true, characterData: true, subtree: true});
+  sync();
 })();
 </script>
