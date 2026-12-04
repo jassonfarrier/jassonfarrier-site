@@ -4649,3 +4649,45 @@ function _mapLabel(metric, val, isYOY, isPayment) {
   };
 })();
 </script>
+<script>
+// Tooltip fit: widen any chart card so every line of text sits inside its box, and keep the box inside the chart.
+(function () {
+  function fitCards(svg) {
+    if (!svg || !svg.querySelectorAll) return;
+    const sb = svg.getBoundingClientRect(); if (!sb.width) return;
+    const vb = svg.viewBox && svg.viewBox.baseVal;
+    const scale = vb && vb.width ? vb.width / sb.width : 1;
+    svg.querySelectorAll('g.chart-card').forEach(function (card) {
+      try {
+        if (card.style.opacity === '0') return;
+        const rect = card.querySelector(':scope > rect'); if (!rect) return;
+        const rx = parseFloat(rect.getAttribute('x')) || 0, rw = parseFloat(rect.getAttribute('width')) || 0;
+        if (!rw) return;
+        let maxR = -Infinity, minL = Infinity;
+        card.querySelectorAll('text').forEach(function (t) {
+          if (!t.textContent.trim() || t.style.opacity === '0') return;
+          const b = t.getBBox(); maxR = Math.max(maxR, b.x + b.width); minL = Math.min(minL, b.x);
+        });
+        if (maxR === -Infinity) return;
+        const padL = Math.max(10, minL - rx);
+        const need = maxR + padL - (rx + rw);
+        if (need > 0.5) rect.setAttribute('width', rw + need);
+        const rb = rect.getBoundingClientRect();
+        let shift = 0;
+        if (rb.right > sb.right - 4) shift = (rb.right - (sb.right - 4)) * scale;
+        if (rb.left - shift / scale < sb.left + 2) shift = Math.max(0, (rb.left - sb.left - 2) * scale);
+        if (shift > 0.5) card.querySelectorAll('[x]').forEach(function (el) {
+          if (el.tagName.toLowerCase() === 'g') return;
+          el.setAttribute('x', (parseFloat(el.getAttribute('x')) || 0) - shift);
+        });
+      } catch (e) {}
+    });
+  }
+  ['mousemove', 'touchmove', 'click', 'mouseover'].forEach(function (ev) {
+    document.addEventListener(ev, function (e) {
+      const svg = e.target && e.target.closest ? e.target.closest('svg') : null;
+      if (svg) { fitCards(svg); requestAnimationFrame(function () { fitCards(svg); }); }
+    }, true === false);
+  });
+})();
+</script>
