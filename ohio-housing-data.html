@@ -344,6 +344,8 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #zf-badge .mkt-val{font-size:24px!important}
 #zf-badge .zf-sub{font-size:11px;font-weight:600;color:rgba(13,30,66,0.6)}
 #zf-badge .zf-sub:empty{display:none}
+#zf-badge #zf-val{display:flex!important;align-items:center;gap:7px}
+#zf-badge .zf-arr{font-size:13px;line-height:1}
 .box-help{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(0,0,0,0.12);color:rgba(0,0,0,0.45);font-family:Montserrat,sans-serif;font-size:9px;font-weight:700;line-height:1;text-decoration:none;box-sizing:border-box}
 .box-help:hover{background:#0d1e42;color:#fff}
 #mkt-pr .mkt-top,#zf-badge .mkt-top{display:block!important;position:relative;padding-right:22px;margin-bottom:6px!important}
@@ -480,7 +482,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
             <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
           </div>
         </div><div id="zf-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-top"><span class="mkt-name">12 Month Home Value Forecast</span><a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?" aria-label="What is the Zillow forecast?">?</a><span class="mkt-val" id="zf-val"></span></div>
+          <div class="mkt-top"><span class="mkt-name">Next 12 Months</span><a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?" aria-label="What is the Zillow forecast?">?</a><span class="mkt-val" id="zf-val"></span></div>
           <div class="zf-sub" id="zf-sub"></div>
         </div></div><!-- end modal-left-sticky -->
         <div class="modal-left-scroll"><div class="chart-tabs" id="chart-tabs">
@@ -1589,7 +1591,8 @@ function setPendingRatioBadge(val, mos, lt) {
     if (has(z.zf_value) && has(z.zhvi)) {
       const zv = Number(z.zf_value), ze = document.getElementById('zf-val');
       const amt = Math.round(Number(z.zhvi) * zv / 100 / 100) * 100;
-      ze.textContent = (amt > 0 ? '+' : (amt < 0 ? '\u2212' : '')) + '$' + Math.abs(amt).toLocaleString();
+      // Half-size arrow shows the direction (no plus/minus sign); no arrow when flat
+      ze.innerHTML = (amt > 0 ? '<span class="zf-arr">&#9650;</span>' : (amt < 0 ? '<span class="zf-arr">&#9660;</span>' : '')) + '$' + Math.abs(amt).toLocaleString();
       ze.style.setProperty('color', amt < 0 ? '#dc2626' : '#0d1e42', 'important');
       document.getElementById('zf-sub').textContent = '';
       zb.style.setProperty('display', 'block', 'important');
