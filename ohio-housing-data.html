@@ -2527,7 +2527,9 @@ function _initChartSlider(allRows) {
     document.getElementById('slider-range').style.left = pct1 + '%';
     document.getElementById('slider-range').style.width = (pct2 - pct1) + '%';
     if (_chartHistoryFull) {
-      if (_chartRenderMode === 'annualLine') {
+      if (_chartRenderMode === 'compare' && window._cmpSliderFn) {
+        window._cmpSliderFn();
+      } else if (_chartRenderMode === 'annualLine') {
         drawAnnualLineChart(_chartCounty, _chartCmetric, _chartHistoryFull, _chartIsZip, true);
       } else if (_chartRenderMode === 'annualBar') {
         drawAnnualBarChart(_chartCounty, _chartCmetric, _chartHistoryFull, _chartIsZip, true);
@@ -4838,11 +4840,29 @@ function _cmpRender() {
   }
   _cmpDraw(ser, pending);
 }
-function _cmpDraw(ser, pending) {
+function _cmpDraw(ser, pending, fromSlider) {
   const A = _CMP.a, B = _CMP.b, COL = {}; COL[A] = '#1a5296'; COL[B] = '#d9822b';
   const lbl = m => (METRICS[m] && METRICS[m].label) || m;
   const fmtV = m => v => { try { return METRICS[m].fmt(v); } catch (e) { return String(v); } };
-  ['chart-slider-wrap', 'pct-toggle', 'btn-record-high'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['pct-toggle', 'btn-record-high'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  // Year slider: set up on a fresh draw, then each slider move redraws with the chosen years
+  const _union = [].concat(ser[_CMP.a] || [], ser[_CMP.b] || []).sort((p, q) => p.date < q.date ? -1 : 1);
+  const _span = _union.length ? (+_union[_union.length - 1].date.slice(0, 4)) - (+_union[0].date.slice(0, 4)) : 0;
+  if (!fromSlider) {
+    const sw = document.getElementById('chart-slider-wrap');
+    if (_span >= 2 && typeof _initChartSlider === 'function') {
+      _initChartSlider(_union.map(p => ({date: p.date})));
+      const _serFull = ser;
+      const fn = () => { if (_CMP.on && _CMP.b) _cmpDraw(_serFull, pending, true); };
+      window._cmpSliderFn = fn;
+      if (typeof _chartSliderRedraw !== 'undefined') _chartSliderRedraw = fn;
+      if (typeof _chartRenderMode !== 'undefined') _chartRenderMode = 'compare';
+    } else if (sw) sw.style.display = 'none';
+  }
+  if (_span >= 2 && chartSliderStartYr != null && chartSliderEndYr != null) {
+    const s0 = {}; Object.keys(ser).forEach(k => { s0[k] = ser[k] ? ser[k].filter(p => { const y = +p.date.slice(0, 4); return y >= chartSliderStartYr && y <= chartSliderEndYr; }) : ser[k]; });
+    ser = s0;
+  }
   const place = (document.getElementById('modal-county') || {}).textContent || '';
   const all = [].concat(ser[A] || [], ser[B] || []);
   const yrs = all.length ? [d3.min(all, p => p.date).slice(0, 4), d3.max(all, p => p.date).slice(0, 4)] : null;
