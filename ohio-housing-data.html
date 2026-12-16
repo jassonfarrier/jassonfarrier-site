@@ -1580,7 +1580,8 @@ function setPendingRatioBadge(val, mos, lt) {
   }
   setRow('mkt-pr', val, Math.max(Number(val), 0) / 1.5, has(val) ? Number(val).toFixed(2) : '');
   setRow('mkt-mos', mos, 1 - Math.max(Number(mos), 0) / 10, has(mos) ? Number(mos).toFixed(1) + ' mo' : '');
-  badge.style.display = (has(val) || has(mos)) ? 'block' : 'none';
+  // Buyer's Or Seller's Market box: hidden entirely when this place has no pending ratio
+  badge.style.setProperty('display', has(val) ? 'flex' : 'none', 'important');
   const zb = document.getElementById('zf-badge');
   if (zb) {
     const z = lt || {};
@@ -1591,8 +1592,8 @@ function setPendingRatioBadge(val, mos, lt) {
       ze.textContent = (amt > 0 ? '+' : (amt < 0 ? '\u2212' : '')) + '$' + Math.abs(amt).toLocaleString();
       ze.style.setProperty('color', amt < 0 ? '#dc2626' : '#0d1e42', 'important');
       document.getElementById('zf-sub').textContent = '';
-      zb.style.display = 'block';
-    } else zb.style.display = 'none';
+      zb.style.setProperty('display', 'block', 'important');
+    } else zb.style.setProperty('display', 'none', 'important');
   }
 }
 
