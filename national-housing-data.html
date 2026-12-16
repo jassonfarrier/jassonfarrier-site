@@ -5484,7 +5484,11 @@ function _cmpCapture(m) {
     try { t.click(); } catch (e) {}
     _CMP.pass = false; _CMP.capturing = false;
     const c = _CMP.cap; _CMP.cap = null;
-    if (c && c.rows && c.rows.length && _cmpNorm(c.rows, m).length) return c.rows;
+    if (c && c.rows && c.rows.length && _cmpNorm(c.rows, m).length) {
+      // Some charts plot one point a year; use every month from the place's history when it has more
+      const full = _cmpFromData(m);
+      return (full && _cmpNorm(full, m).length > _cmpNorm(c.rows, m).length) ? full : c.rows;
+    }
   }
   return _cmpFromData(m);
 }
