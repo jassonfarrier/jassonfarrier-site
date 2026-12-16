@@ -610,6 +610,9 @@ const METRIC_MENU = [{"name": "Prices", "items": [{"m": "zhvi", "html": "<span c
   ['metric-select-mobile', 'chart-metric-select-mobile'].forEach(id => {
     const s = document.getElementById(id); if (s) s.innerHTML = optionsHTML();
   });
+  // Zillow forecast is map-only: in the chart window it shows as the forecast box, not a chart.
+  chartMenu.querySelectorAll('[data-cmetric="zf_value"]').forEach(b => b.remove());
+  { const cs = document.getElementById('chart-metric-select-mobile'); if (cs) cs.querySelectorAll('option[value="zf_value"]').forEach(o => o.remove()); }
   const first = mapMenu.querySelector('[data-metric="zhvi"]'); if (first) first.classList.add('active');
   const firstC = chartMenu.querySelector('[data-cmetric="zhvi"]'); if (firstC) firstC.classList.add('active');
 
@@ -1559,6 +1562,9 @@ function setAttrHeader(chips, metric) {
   updateChartPaymentDisclaimer(metric);
 }
 
+// Chart window opens on the map's metric, except the forecast (no chart for it) -> home value.
+function _chartStart() { return mapMetric === 'zf_value' ? 'zhvi' : mapMetric; }
+
 function setPendingRatioBadge(val, mos, lt) {
   // Two sliders, both read Buyers (left) -> Sellers (right).
   // Pending ratio: 0 to 1.5+, higher = sellers. Months of supply (Redfin): flipped, 10+ mo far left, 0 far right.
@@ -1611,7 +1617,7 @@ function openModal(county) {
   (document.getElementById('s-rank')||{}).textContent = rank>0 ? '#'+rank+' of '+sorted.length : '—';
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   // Default chart to current map metric
-  const defaultMetric = mapMetric;
+  const defaultMetric = _chartStart();
   renderRankBadge('county', county, defaultMetric);
   document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
   const activeTab = document.querySelector(`.chart-tab[data-cmetric="${defaultMetric}"]`);
@@ -3631,7 +3637,7 @@ function openMetroModal(rid) {
   renderRankBadge('metro', rid, mapMetric);
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => {
+  setTimeout(() => { const mapMetric = _chartStart();
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     _resetTrendLineBtn();
@@ -3799,7 +3805,7 @@ function openStateModal() {
   (document.getElementById('ut-rank')||{textContent:''}).textContent = ''; { const s = document.querySelector('.upper-third-rank-section'); if (s) s.style.display = 'none'; }
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => {
+  setTimeout(() => { const mapMetric = _chartStart();
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     _resetTrendLineBtn();
@@ -3991,7 +3997,7 @@ function openZipModal(zip) {
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
 
   // Chart tabs
-  const defaultMetric = mapMetric;
+  const defaultMetric = _chartStart();
   renderRankBadge('zip', zip, defaultMetric);
   document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
   const at = document.querySelector(`.chart-tab[data-cmetric="${defaultMetric}"]`);
