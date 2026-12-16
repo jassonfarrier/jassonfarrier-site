@@ -1084,7 +1084,10 @@ function ttChg(d, metric, color) {
   if (metric === 'zf_value' && d && d.latest && d.latest.zf_value != null && d.latest.zhvi != null) {
     // Zillow forecast: dollar change = typical home value x 12-month forecast %, rounded to $100
     const a = Math.round(Number(d.latest.zhvi) * Number(d.latest.zf_value) / 100 / 100) * 100;
-    return `<div class="tt-chg" style="color:${color}">${a > 0 ? '+' : a < 0 ? '\u2212' : ''}$${Math.abs(a).toLocaleString()}<span>next 12 months</span></div>`;
+    // Same style as the chart window box: half-size arrow, no plus/minus sign
+    const arr = a > 0 ? '\u25B2' : a < 0 ? '\u25BC' : '';
+    const arrHtml = arr ? '<i style="font-style:normal;font-size:.55em;margin-right:5px;vertical-align:.25em">' + arr + '</i>' : '';
+    return '<div class="tt-chg" style="color:' + color + '">' + arrHtml + '$' + Math.abs(a).toLocaleString() + '<span>next 12 months</span></div>';
   }
   if (!YOY_METRICS.has(metric) || !d || !d.yoy_chg || getMetricVal(d, metric) == null) return '';
   const base = YOY_BASE[metric], M = METRICS[base];
@@ -5533,10 +5536,11 @@ function _cmpButton() {
     const pt = document.getElementById('pct-toggle'); if (!pt) return null;
     const wrap = document.createElement('div');
     wrap.id = 'cmp-wrap';
-    wrap.style.cssText = 'display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:8px;';
+    wrap.style.cssText = 'display:flex;align-items:center;gap:10px;margin-right:auto;';
     wrap.innerHTML = '<span id="cmp-hint" style="display:none;font-size:11px;font-weight:600;font-family:Montserrat,sans-serif;color:#d9822b;"></span>' +
       '<button type="button" id="cmp-btn" style="background:#fff;border:1.5px solid #0d1e42;color:#0d1e42;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:700;font-family:Montserrat,sans-serif;cursor:pointer;white-space:nowrap;">+ Compare</button>';
-    pt.parentNode.insertBefore(wrap, pt);
+    pt.parentNode.insertBefore(wrap, pt.parentNode.firstChild);
+    wrap.appendChild(wrap.querySelector('#cmp-hint'));
     b = document.getElementById('cmp-btn');
     b.addEventListener('click', e => { e.stopPropagation(); if (_CMP.on) _cmpOff(true); else _cmpStart(); });
   }
