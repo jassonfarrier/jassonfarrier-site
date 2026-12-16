@@ -874,8 +874,8 @@ const METRICS = {
   va_pct:              {label:'VA Loan %',              fmt:v=>v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
   investor_purchases:  {label:'Investor Purchases',     fmt:v=>v.toLocaleString(), lo:'Fewer', hi:'More'},
   investor_market_share:{label:'Investor Market Share %',fmt:v=>v.toFixed(1)+'%',  lo:'Lower', hi:'Higher'},
-  zf_value:            {label:'Home Value Forecast %',  fmt:v=>v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
-  zf_sales:            {label:'Home Sales Forecast %',  fmt:v=>v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
+  zf_value:            {label:'Home Value Forecast %',  fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
+  zf_sales:            {label:'Home Sales Forecast %',  fmt:v=>(v>0?'+':'')+v.toFixed(1)+'%',   lo:'Lower', hi:'Higher'},
   luxury_median_sale_price: {label:'Luxury Median Sale Price', fmt:v=>'$'+Math.round(v).toLocaleString(), lo:'Lower', hi:'Higher'},
   luxury_median_sale_price_yoy: {label:'Luxury Median Sale Price YOY %', fmt:v=>v.toFixed(1)+'%', lo:'Declining', hi:'Growing'},
   luxury_median_dom:   {label:'Luxury Days on Market',  fmt:v=>v+'d',              lo:'Fast',  hi:'Slow'},
@@ -1021,6 +1021,11 @@ function _setDeltaLines(sel, text, amt) {
   if (amt) sel.append('tspan').attr('x', x).attr('dy', '1.3em').text(amt);
 }
 function ttChg(d, metric, color) {
+  if (metric === 'zf_value' && d && d.latest && d.latest.zf_value != null && d.latest.zhvi != null) {
+    // Zillow forecast: dollar change = typical home value x 12-month forecast %, rounded to $100
+    const a = Math.round(Number(d.latest.zhvi) * Number(d.latest.zf_value) / 100 / 100) * 100;
+    return `<div class="tt-chg" style="color:${color}">${a > 0 ? '+' : a < 0 ? '\u2212' : ''}$${Math.abs(a).toLocaleString()}<span>next 12 months</span></div>`;
+  }
   if (!YOY_METRICS.has(metric) || !d || !d.yoy_chg || getMetricVal(d, metric) == null) return '';
   const base = YOY_BASE[metric], M = METRICS[base];
   const n = Number(d.yoy_chg[base]);
