@@ -1573,16 +1573,12 @@ function setPendingRatioBadge(val, mos, lt) {
   if (zb) {
     const z = lt || {};
     const pc = v => (Number(v) > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
-    if (has(z.zf_value)) {
+    if (has(z.zf_value) && has(z.zhvi)) {
       const zv = Number(z.zf_value), ze = document.getElementById('zf-val');
-      ze.textContent = pc(zv);
-      ze.style.setProperty('color', zv > 0 ? '#15803d' : (zv < 0 ? '#dc2626' : '#0d1e42'), 'important');
-      let sub = 'Next 12 months';
-      if (has(z.zhvi)) {
-        const amt = Math.round(Number(z.zhvi) * zv / 100 / 100) * 100;
-        sub = (amt > 0 ? '+' : (amt < 0 ? '\u2212' : '')) + '$' + Math.abs(amt).toLocaleString() + ' over 12 months';
-      }
-      document.getElementById('zf-sub').textContent = sub;
+      const amt = Math.round(Number(z.zhvi) * zv / 100 / 100) * 100;
+      ze.textContent = (amt > 0 ? '+' : (amt < 0 ? '\u2212' : '')) + '$' + Math.abs(amt).toLocaleString();
+      ze.style.setProperty('color', amt < 0 ? '#dc2626' : '#0d1e42', 'important');
+      document.getElementById('zf-sub').textContent = 'Next 12 months';
       zb.style.display = 'block';
     } else zb.style.display = 'none';
   }
