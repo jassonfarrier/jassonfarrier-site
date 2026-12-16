@@ -3185,7 +3185,19 @@ function drawMonthlyBarChart(county, cmetric, histOverride, isZip, _sliderFilter
 function drawForecastBars(name, cmetric, hist) {
   // Zillow forecasts: one bar per forecast month (just one for now). Up = navy, down = red under the zero line.
   const rows = (hist || []).filter(r => r && r[cmetric] != null && r.date).sort((a, b) => a.date < b.date ? -1 : 1);
-  if (!rows.length) return false;
+  if (!rows.length) {
+    // No Zillow forecast for this place: clear the old chart and say so plainly.
+    const sw0 = document.getElementById('chart-slider-wrap'); if (sw0) sw0.style.display = 'none';
+    chartMetric = cmetric;
+    const what = cmetric === 'zf_value' ? 'home value' : 'home sales';
+    document.getElementById('chart-label').textContent = 'Zillow Home ' + (cmetric === 'zf_value' ? 'Value' : 'Sales') + ' Forecast \u2014 ' + name;
+    const s0 = d3.select('#line-chart'); s0.selectAll('*').remove(); s0.on('click', null);
+    const W0 = s0.node().getBoundingClientRect().width || 760, H0 = s0.node().clientHeight || 600;
+    s0.attr('viewBox', `0 0 ${W0} ${H0}`).append('text').attr('x', W0 / 2).attr('y', H0 / 2).attr('text-anchor', 'middle')
+      .attr('font-family', 'Montserrat,sans-serif').attr('font-size', '15px').attr('font-weight', '700').attr('fill', 'rgba(0,0,0,0.45)')
+      .text('Zillow does not publish a ' + what + ' forecast for this area');
+    return true;
+  }
   const moN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const fmtD = dt => moN[+dt.slice(5, 7) - 1] + ' ' + dt.slice(0, 4);
   const pc = v => (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(1) + '%';
