@@ -621,9 +621,6 @@ const METRIC_MENU = [{"name": "Prices", "items": [{"m": "zhvi", "html": "<span c
   ['metric-select-mobile', 'chart-metric-select-mobile'].forEach(id => {
     const s = document.getElementById(id); if (s) s.innerHTML = optionsHTML();
   });
-  // Zillow forecast is map-only: in the chart window it shows as the forecast box, not a chart.
-  chartMenu.querySelectorAll('[data-cmetric="zf_value"]').forEach(b => b.remove());
-  { const cs = document.getElementById('chart-metric-select-mobile'); if (cs) cs.querySelectorAll('option[value="zf_value"]').forEach(o => o.remove()); }
   const first = mapMenu.querySelector('[data-metric="zhvi"]'); if (first) first.classList.add('active');
   const firstC = chartMenu.querySelector('[data-cmetric="zhvi"]'); if (firstC) firstC.classList.add('active');
 
@@ -1702,9 +1699,6 @@ function setAttrHeader(chips, metric) {
   updateChartPaymentDisclaimer(metric);
 }
 
-// Chart window opens on the map's metric, except the forecast (no chart for it) -> home value.
-function _chartStart() { return mapMetric === 'zf_value' ? 'zhvi' : mapMetric; }
-
 function setPendingRatioBadge(val, mos, lt) {
   // Two sliders, both read Buyers (left) -> Sellers (right).
   // Pending ratio: 0 to 1.5+, higher = sellers. Months of supply (Redfin): flipped, 10+ mo far left, 0 far right.
@@ -1777,7 +1771,7 @@ function openModal(fips, fallbackName) {
   (document.getElementById('s-rank')||{}).textContent = rank>0 ? '#'+rank+' of '+sorted.length : '—';
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   // Default chart to current map metric
-  const defaultMetric = _chartStart();
+  const defaultMetric = mapMetric;
   renderRankBadge('county', fips, defaultMetric);
   document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
   const activeTab = document.querySelector(`.chart-tab[data-cmetric="${defaultMetric}"]`);
@@ -3188,59 +3182,62 @@ function drawMonthlyBarChart(county, cmetric, histOverride, isZip, _sliderFilter
 
 
 // Zillow home value forecast: draw the forecast path (0% now, then Zillow's 1-, 3- and 12-month % changes)
-function drawForecastChart(name, hist) {
-  const rows = (hist || []).filter(r => r && r.zf_value != null && r.date).sort((a, b) => a.date < b.date ? -1 : 1);
+function drawForecastBars(name, cmetric, hist) {
+  // Zillow forecasts: one bar per forecast month (just one for now). Up = navy, down = red under the zero line.
+  const rows = (hist || []).filter(r => r && r[cmetric] != null && r.date).sort((a, b) => a.date < b.date ? -1 : 1);
   if (!rows.length) return false;
-  const r = rows[rows.length - 1];
-  const by = +r.date.slice(0, 4), bm = +r.date.slice(5, 7);
-  const addM = n => { const t = by * 12 + (bm - 1) + n; return new Date(Math.floor(t / 12), t % 12, 1); };
   const moN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const fmtD = dt => moN[dt.getMonth()] + ' ' + dt.getFullYear();
-  const pts = [{dt: addM(0), v: 0, lbl: 'Now'}];
-  if (r.zf_value_1m != null) pts.push({dt: addM(1), v: +r.zf_value_1m, lbl: '1 month'});
-  if (r.zf_value_3m != null) pts.push({dt: addM(3), v: +r.zf_value_3m, lbl: '3 months'});
-  pts.push({dt: addM(12), v: +r.zf_value, lbl: '12 months'});
+  const fmtD = dt => moN[+dt.slice(5, 7) - 1] + ' ' + dt.slice(0, 4);
+  const pc = v => (v > 0 ? '+' : (v < 0 ? '−' : '')) + Math.abs(v).toFixed(1) + '%';
+  const usd = a => (a > 0 ? '+' : (a < 0 ? '−' : '')) + '$' + Math.abs(a).toLocaleString();
+  const pts = rows.map(r => {
+    const v = +r[cmetric];
+    let big = pc(v), small = '';
+    if (cmetric === 'zf_value' && r.zhvi != null) { big = usd(Math.round(+r.zhvi * v / 100 / 100) * 100); small = pc(v); }
+    return {date: r.date, v, big, small};
+  });
   const sw = document.getElementById('chart-slider-wrap'); if (sw) sw.style.display = 'none';
   const rh = document.getElementById('btn-record-high'); if (rh) { rh.style.display = 'none'; rh.classList.remove('active'); }
-  chartMetric = 'zf_value';
-  document.getElementById('chart-label').textContent = 'Home Value Forecast % — ' + name + ' (Zillow forecast from ' + fmtD(addM(0)) + ')';
-  const _utm = document.getElementById('ut-metric'); if (_utm) _utm.textContent = METRICS.zf_value.label;
+  chartMetric = cmetric;
+  const lbl = cmetric === 'zf_value' ? 'Zillow Home Value Forecast' : 'Zillow Home Sales Forecast';
+  document.getElementById('chart-label').textContent = lbl + ' — ' + name + ' (next 12 months)';
+  const _utm = document.getElementById('ut-metric'); if (_utm) _utm.textContent = METRICS[cmetric].label;
   const lsvg = d3.select('#line-chart');
   lsvg.selectAll('*').remove();
   lsvg.on('click', null);
   const W = lsvg.node().getBoundingClientRect().width || 760;
   const H = lsvg.node().clientHeight || 600;
-  const m = {top: 28, right: 48, bottom: 36, left: 90};
+  const m = {top: 40, right: 48, bottom: 44, left: 70};
   const iw = W - m.left - m.right, ih = H - m.top - m.bottom;
   const g = lsvg.attr('viewBox', `0 0 ${W} ${H}`).append('g').attr('transform', `translate(${m.left},${m.top})`);
-  const x = d3.scaleTime().domain([pts[0].dt, pts[pts.length - 1].dt]).range([0, iw]);
+  const x = d3.scaleBand().domain(pts.map(p => p.date)).range([0, iw]).padding(0.3);
+  const bw = Math.min(x.bandwidth(), 140), off = (x.bandwidth() - bw) / 2;
   const lo = Math.min(0, d3.min(pts, p => p.v)), hi = Math.max(0, d3.max(pts, p => p.v));
-  const pad = Math.max(0.5, (hi - lo) * 0.25);
-  const y = d3.scaleLinear().domain([lo - pad, hi + pad]).range([ih, 0]);
-  y.ticks(5).forEach(t => g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', t === 0 ? 'rgba(0,0,0,0.45)' : 'rgba(0,0,0,0.13)').attr('stroke-width', 1));
-  const line = d3.line().x(p => x(p.dt)).y(p => y(p.v));
-  g.append('path').datum(pts).attr('d', line).attr('fill', 'none').attr('stroke', '#1a3a5c').attr('stroke-width', 3).attr('stroke-dasharray', '8,6');
-  const fmtV = v => (v > 0 ? '+' : '') + v.toFixed(1) + '%';
-  pts.forEach((p, i) => {
-    const cx = x(p.dt), cy = y(p.v);
-    g.append('circle').attr('cx', cx).attr('cy', cy).attr('r', 6).attr('fill', '#1a3a5c').attr('stroke', '#fff').attr('stroke-width', 2);
-    const anchor = i === 0 ? 'start' : (i === pts.length - 1 ? 'end' : 'middle');
-    const up = p.v >= 0;
-    g.append('text').attr('x', cx).attr('y', up ? cy - 16 : cy + 26).attr('text-anchor', anchor)
-      .attr('font-size', '15px').attr('font-family', 'Montserrat,sans-serif').attr('font-weight', '900').attr('fill', '#1a3a5c')
-      .style('paint-order', 'stroke').style('stroke', '#fff').style('stroke-width', '3px').style('stroke-linejoin', 'round')
-      .text(i === 0 ? 'Now' : fmtV(p.v));
+  const span = Math.max(hi - lo, 1);
+  const y = d3.scaleLinear().domain([lo < 0 ? lo - span * 0.25 : 0, hi > 0 ? hi + span * 0.25 : span * 0.25]).range([ih, 0]).nice();
+  y.ticks(5).forEach(t => g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(t)).attr('y2', y(t)).attr('stroke', 'rgba(0,0,0,0.13)').attr('stroke-width', 1));
+  g.append('line').attr('x1', 0).attr('x2', iw).attr('y1', y(0)).attr('y2', y(0)).attr('stroke', 'rgba(0,0,0,0.55)').attr('stroke-width', 1.5);
+  const txt = (sel, size, color) => sel.attr('text-anchor', 'middle').attr('font-family', 'Montserrat,sans-serif').attr('font-weight', '800').attr('font-size', size).attr('fill', color);
+  pts.forEach(p => {
+    const bx = x(p.date) + off, top = y(Math.max(0, p.v)), bot = y(Math.min(0, p.v)), h = Math.max(bot - top, 2);
+    const col = p.v < 0 ? '#dc2626' : '#1a3a5c';
+    g.append('rect').attr('x', bx).attr('y', top).attr('width', bw).attr('height', h).attr('rx', 4).attr('fill', col);
+    const cx = bx + bw / 2, inside = h >= (p.small ? 58 : 34);
+    const lines = p.small ? [p.big, p.small] : [p.big];
+    lines.forEach((t, i) => {
+      let ty;
+      if (inside) ty = (p.v < 0 ? top + 24 : top + 24) + i * 20;
+      else ty = p.v < 0 ? bot + 22 + i * 20 : top - 10 - (lines.length - 1 - i) * 20;
+      txt(g.append('text').attr('x', cx).attr('y', ty), i === 0 ? '18px' : '13px', inside ? '#fff' : col).text(t);
+    });
+    txt(g.append('text').attr('x', cx).attr('y', ih + 26), '12px', 'rgba(0,0,0,0.85)').attr('font-weight', '700').text('Forecast from ' + fmtD(p.date));
   });
-  const tickTxt = g.append('g').attr('transform', `translate(0,${ih})`);
-  pts.forEach((p, i) => {
-    tickTxt.append('text').attr('x', x(p.dt)).attr('y', 22).attr('text-anchor', i === 0 ? 'start' : (i === pts.length - 1 ? 'end' : 'middle'))
-      .attr('fill', 'rgba(0,0,0,0.85)').attr('font-size', '12px').attr('font-family', 'Montserrat').attr('font-weight', '700').text(fmtD(p.dt));
-  });
-  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat(v => v.toFixed(1) + '%')).call(ax => ax.select('.domain').remove()).selectAll('text').attr('fill', 'rgba(0,0,0,0.85)').attr('font-size', '12px').attr('font-family', 'Montserrat').attr('font-weight', '700').attr('dx', '-8');
+  g.append('g').call(d3.axisLeft(y).ticks(5).tickSize(0).tickFormat(v => v.toFixed(1) + '%')).call(ax => ax.select('.domain').remove()).selectAll('text').attr('fill', 'rgba(0,0,0,0.85)').attr('font-size', '12px').attr('font-family', 'Montserrat').attr('font-weight', '700');
   return true;
 }
 
 function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
+  if ((cmetric === 'zf_value' || cmetric === 'zf_sales') && drawForecastBars(county, cmetric, histOverride != null ? histOverride : (dataMap[county] && dataMap[county].history))) return;
   const sliderWrap = document.getElementById('chart-slider-wrap');
   if (sliderWrap && !keepSlider) sliderWrap.style.display = 'none';
   const d = histOverride != null ? {history: histOverride} : dataMap[county];
@@ -3964,7 +3961,7 @@ function openMetroModal(rid) {
   renderRankBadge('metro', rid, mapMetric);
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => { const mapMetric = _chartStart();
+  setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     if (YOY_METRICS.has(mapMetric)) {
@@ -4170,7 +4167,7 @@ function openNationalModal() {
   { const s = document.querySelector('.upper-third-rank-section'); if (s) s.style.display = 'none'; }
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => { const mapMetric = _chartStart();
+  setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     renderStateChart('United States', mapMetric, d);
@@ -4200,7 +4197,7 @@ function openNationalStateModal(name) {
   { const s = document.querySelector('.upper-third-rank-section'); if (s) s.style.display = 'none'; }
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => { const mapMetric = _chartStart();
+  setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     renderStateChart(name, mapMetric, d);
@@ -4231,7 +4228,7 @@ function openStateModal() {
   (document.getElementById('ut-rank')||{textContent:''}).textContent = ''; { const s = document.querySelector('.upper-third-rank-section'); if (s) s.style.display = 'none'; }
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
-  setTimeout(() => { const mapMetric = _chartStart();
+  setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
     document.querySelector('.chart-tab[data-cmetric="'+mapMetric+'"]')?.classList.add('active');
     renderStateChart('Ohio', mapMetric, d);
@@ -4586,7 +4583,7 @@ function openZipModal(zip, fallbackState) {
   setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
 
   // Chart tabs
-  const defaultMetric = _chartStart();
+  const defaultMetric = mapMetric;
   renderRankBadge('zip', zip, defaultMetric);
   document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
   const at = document.querySelector(`.chart-tab[data-cmetric="${defaultMetric}"]`);
