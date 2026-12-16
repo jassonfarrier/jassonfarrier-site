@@ -345,7 +345,8 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #zf-badge .mkt-name{font-size:12px!important;letter-spacing:.3px!important;text-transform:none!important;color:#0d1e42!important;font-weight:800!important}
 #zf-badge .mkt-val{font-size:24px!important}
 #zf-badge .zf-sub{font-size:11px;font-weight:600;color:rgba(13,30,66,0.6)}
-.box-help{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;border:1.5px solid rgba(13,30,66,0.35);color:rgba(13,30,66,0.55);font-family:Georgia,serif;font-style:italic;font-size:10px;font-weight:700;line-height:1;text-decoration:none;box-sizing:border-box}
+.box-help{position:absolute;top:0;right:0;display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(0,0,0,0.12);color:rgba(0,0,0,0.45);font-family:Montserrat,sans-serif;font-size:9px;font-weight:700;line-height:1;text-decoration:none;box-sizing:border-box}
+.box-help:hover{background:#0d1e42;color:#fff}
 #mkt-pr .mkt-top,#zf-badge .mkt-top{display:block!important;position:relative;padding-right:22px;margin-bottom:6px!important}
 #mkt-pr .mkt-name,#zf-badge .mkt-name{display:block}
 #mkt-pr .mkt-val,#zf-badge .mkt-val{display:block;margin-top:5px;font-size:26px!important}
@@ -480,7 +481,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
         <div class="modal-left-sticky"><div id="pending-ratio-badge" class="mkt-sliders" style="display:none">
           <div class="mkt-axis"><span class="b">&larr; Buyers</span><span class="s">Sellers &rarr;</span></div>
           <div class="mkt-row" id="mkt-pr">
-            <div class="mkt-top"><span class="mkt-name">Pending Ratio <span class="src-tag">Realtor.com</span></span><a class="box-help" href="/ohio-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is the pending ratio?" aria-label="What is the pending ratio?">i</a><span class="mkt-val" id="pending-ratio-val"></span></div>
+            <div class="mkt-top"><span class="mkt-name">Pending Ratio <span class="src-tag">Realtor.com</span></span><a class="box-help" href="/ohio-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is the pending ratio?" aria-label="What is the pending ratio?">?</a><span class="mkt-val" id="pending-ratio-val"></span></div>
             <div class="mkt-track"><span class="mkt-dot"></span></div>
           </div>
           <div class="mkt-row" id="mkt-mos">
@@ -489,7 +490,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
             <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
           </div>
         </div><div id="zf-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-top"><span class="mkt-name">Zillow Forecast</span><a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?" aria-label="What is the Zillow forecast?">i</a><span class="mkt-val" id="zf-val"></span></div>
+          <div class="mkt-top"><span class="mkt-name">Zillow Forecast</span><a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?" aria-label="What is the Zillow forecast?">?</a><span class="mkt-val" id="zf-val"></span></div>
           <div class="zf-sub" id="zf-sub"></div>
         </div></div><!-- end modal-left-sticky -->
         <div class="modal-left-scroll"><div class="chart-tabs" id="chart-tabs">
