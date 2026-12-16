@@ -2514,6 +2514,7 @@ function _initChartSlider(allRows) {
   const ne = sEnd.cloneNode(true);
   sStart.parentNode.replaceChild(ns, sStart);
   sEnd.parentNode.replaceChild(ne, sEnd);
+  ns.value = sStart.value; ne.value = sEnd.value;
 
   function redraw() {
     let sv = parseInt(ns.value), ev = parseInt(ne.value);
@@ -4939,33 +4940,53 @@ function _cmpDraw(ser, pending, fromSlider) {
     g.append('circle').attr('cx', x(last.t)).attr('cy', y(last.v)).attr('r', 5).attr('fill', COL[k]).attr('stroke', '#fff').attr('stroke-width', 2);
   });
 
-  // Hover: a guide line and both values for that month
+  // Hover: snap to the nearest month, then show both values large, each in its line's color
   const guide = g.append('line').attr('y1', 0).attr('y2', ih).attr('stroke', 'rgba(13,30,66,0.35)').attr('stroke-dasharray', '3,3').style('opacity', 0);
-  const dots = {}; [A, B].forEach(k => { dots[k] = g.append('circle').attr('r', 6).attr('fill', COL[k]).attr('stroke', '#fff').attr('stroke-width', 2).style('opacity', 0); });
+  const dots = {}; [A, B].forEach(k => { dots[k] = g.append('circle').attr('r', 7).attr('fill', COL[k]).attr('stroke', '#fff').attr('stroke-width', 2.5).style('opacity', 0); });
   const card = g.append('g').style('opacity', 0).style('pointer-events', 'none');
-  const cRect = card.append('rect').attr('rx', 10).attr('fill', '#fff').attr('stroke', 'rgba(26,82,150,0.18)').style('filter', 'drop-shadow(0 6px 18px rgba(0,0,0,0.25))');
-  const cDate = card.append('text').attr('x', 14).attr('y', 22).attr('font-family', 'Montserrat').attr('font-size', '12px').attr('font-weight', '700').attr('fill', '#888');
-  const cVals = {}; [A, B].forEach((k, i) => { cVals[k] = card.append('text').attr('x', 14).attr('y', 46 + i * 24).attr('font-family', 'Montserrat').attr('font-size', '15px').attr('font-weight', '800').attr('fill', COL[k]); });
+  const cRect = card.append('rect').attr('rx', 11).attr('fill', '#fff').attr('stroke', 'rgba(26,82,150,0.18)').attr('stroke-width', 1.5).style('filter', 'drop-shadow(0 8px 28px rgba(0,0,0,0.3))');
+  const cDate = card.append('text').attr('x', 18).attr('y', 28).attr('font-family', 'Montserrat').attr('font-size', '13px').attr('font-weight', '700').attr('fill', '#888');
+  const shortLbl = k => lbl(k).replace(/\s*\(.*\)\s*$/, '').toUpperCase();
+  const cLbl = {}, cVal = {}, cSw = {};
+  [A, B].forEach((k, i) => {
+    const top = 44 + i * 66;
+    cSw[k] = card.append('rect').attr('x', 18).attr('y', top + 1).attr('width', 10).attr('height', 10).attr('rx', 2).attr('fill', COL[k]);
+    cLbl[k] = card.append('text').attr('x', 34).attr('y', top + 10).attr('font-family', 'Montserrat').attr('font-size', '11px').attr('font-weight', '700').attr('letter-spacing', '0.04em').attr('fill', COL[k]);
+    cVal[k] = card.append('text').attr('x', 18).attr('y', top + 46).attr('font-family', 'Montserrat').attr('font-size', '34px').attr('font-weight', '800').attr('fill', COL[k]);
+  });
   const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const nice = p => MN[p.t.getMonth()] + ' ' + p.t.getFullYear();
   const bis = d3.bisector(p => p.t).left;
   const nearest = (s, t) => { if (!s || !s.length) return null; const i = bis(s, t); const a = s[Math.max(0, i - 1)], b = s[Math.min(s.length - 1, i)]; return (Math.abs(a.t - t) <= Math.abs(b.t - t)) ? a : b; };
+  const DAY = 1000 * 3600 * 24;
   lsvg.append('rect').attr('x', m.left).attr('y', m.top).attr('width', iw).attr('height', ih).attr('fill', 'transparent')
     .on('mousemove', function (ev) {
-      const mx = d3.pointer(ev, g.node())[0]; const t = x.invert(mx);
-      guide.attr('x1', mx).attr('x2', mx).style('opacity', 1);
-      cDate.text(MN[t.getMonth()] + ' ' + t.getFullYear());
-      let w = 120;
+      const [mx, my] = d3.pointer(ev, g.node()); const t = x.invert(mx);
+      // snap to the closest month either line has
+      let snap = null; [A, B].forEach(k => { const p = nearest(ser[k], t); if (p && (!snap || Math.abs(p.t - t) < Math.abs(snap.t - t))) snap = p; });
+      if (!snap) return;
+      const t0 = snap.t, gx = x(t0);
+      guide.attr('x1', gx).attr('x2', gx).style('opacity', 1);
+      cDate.text(nice(snap));
+      let w = 220;
       [A, B].forEach(k => {
-        const p = nearest(ser[k], t);
-        const far = !p || Math.abs(p.t - t) > 1000 * 3600 * 24 * 200;
-        if (far) { dots[k].style('opacity', 0); cVals[k].text(lbl(k) + ': —'); }
-        else { dots[k].attr('cx', x(p.t)).attr('cy', ys[k](p.v)).style('opacity', 1); cVals[k].text(lbl(k) + ': ' + fmtV(k)(p.v) + (Math.abs(p.t - t) > 1000 * 3600 * 24 * 45 ? ' (' + nice(p) + ')' : '')); }
-        w = Math.max(w, (cVals[k].node().getComputedTextLength ? cVals[k].node().getComputedTextLength() : 200) + 28);
+        const p = nearest(ser[k], t0);
+        const ok = p && Math.abs(p.t - t0) <= 200 * DAY;
+        if (!ok) { dots[k].style('opacity', 0); cLbl[k].text(shortLbl(k)); cVal[k].text('No data').attr('font-size', '20px').attr('fill', '#bbb'); }
+        else {
+          dots[k].attr('cx', x(p.t)).attr('cy', ys[k](p.v)).style('opacity', 1);
+          cLbl[k].text(shortLbl(k) + (Math.abs(p.t - t0) > 45 * DAY ? ' · ' + nice(p).toUpperCase() : ''));
+          cVal[k].text(fmtV(k)(p.v)).attr('font-size', '34px').attr('fill', COL[k]);
+        }
+        const lw = cLbl[k].node().getComputedTextLength ? cLbl[k].node().getComputedTextLength() + 52 : 260;
+        const vw = cVal[k].node().getComputedTextLength ? cVal[k].node().getComputedTextLength() + 36 : 200;
+        w = Math.max(w, lw, vw);
       });
-      cRect.attr('width', w).attr('height', 84);
-      const cx = mx + 16 + w > iw ? mx - 16 - w : mx + 16;
-      card.attr('transform', 'translate(' + cx + ',8)').style('opacity', 1);
+      const h = 44 + 2 * 66 - 4;
+      cRect.attr('width', w).attr('height', h);
+      const cx = gx + 18 + w > iw ? gx - 18 - w : gx + 18;
+      const cy = Math.max(0, Math.min(my - h / 2, ih - h));
+      card.attr('transform', 'translate(' + cx + ',' + cy + ')').style('opacity', 1);
     })
     .on('mouseleave', function () { guide.style('opacity', 0); card.style('opacity', 0); [A, B].forEach(k => dots[k].style('opacity', 0)); });
 }
