@@ -338,6 +338,11 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #mkt-pr .mkt-top{align-items:center!important;margin-bottom:8px!important}
 #mkt-pr .mkt-name{font-size:12px!important;letter-spacing:.3px!important;text-transform:none!important;color:#0d1e42!important;font-weight:800!important}
 #mkt-pr .mkt-val{font-size:24px!important}
+#zf-badge{display:block}
+#zf-badge .mkt-top{align-items:center!important;margin-bottom:4px!important}
+#zf-badge .mkt-name{font-size:12px!important;letter-spacing:.3px!important;text-transform:none!important;color:#0d1e42!important;font-weight:800!important}
+#zf-badge .mkt-val{font-size:24px!important}
+#zf-badge .zf-sub{font-size:11px;font-weight:600;color:rgba(13,30,66,0.6)}
 #line-chart .chart-card{transform-box:fill-box;transform-origin:center;transform:scale(.73)}
 </style>
 
@@ -467,6 +472,9 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
             <div class="mkt-track mos"><span class="mkt-tick" style="left:40%"></span><span class="mkt-tick" style="left:60%"></span><span class="mkt-dot"></span></div>
             <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
           </div>
+        </div><div id="zf-badge" class="mkt-sliders" style="display:none">
+          <div class="mkt-top"><span class="mkt-name">Zillow Forecast <span style="font-weight:600">(next 12 months)</span></span><span class="mkt-val" id="zf-val"></span></div>
+          <div class="zf-sub" id="zf-sub"></div>
         </div></div><!-- end modal-left-sticky -->
         <div class="modal-left-scroll"><div class="chart-tabs" id="chart-tabs">
           
@@ -1545,7 +1553,7 @@ function setAttrHeader(chips, metric) {
   updateChartPaymentDisclaimer(metric);
 }
 
-function setPendingRatioBadge(val, mos) {
+function setPendingRatioBadge(val, mos, lt) {
   // Two sliders, both read Buyers (left) -> Sellers (right).
   // Pending ratio: 0 to 1.5+, higher = sellers. Months of supply (Redfin): flipped, 10+ mo far left, 0 far right.
   const badge = document.getElementById('pending-ratio-badge');
@@ -1561,6 +1569,19 @@ function setPendingRatioBadge(val, mos) {
   setRow('mkt-pr', val, Math.max(Number(val), 0) / 1.5, has(val) ? Number(val).toFixed(2) : '');
   setRow('mkt-mos', mos, 1 - Math.max(Number(mos), 0) / 10, has(mos) ? Number(mos).toFixed(1) + ' mo' : '');
   badge.style.display = (has(val) || has(mos)) ? 'block' : 'none';
+  const zb = document.getElementById('zf-badge');
+  if (zb) {
+    const z = lt || {};
+    const pc = v => (Number(v) > 0 ? '+' : '') + Number(v).toFixed(1) + '%';
+    if (has(z.zf_value)) {
+      document.getElementById('zf-val').textContent = pc(z.zf_value);
+      const parts = [];
+      if (has(z.zf_value_1m)) parts.push('1 mo: ' + pc(z.zf_value_1m));
+      if (has(z.zf_value_3m)) parts.push('3 mo: ' + pc(z.zf_value_3m));
+      document.getElementById('zf-sub').textContent = parts.join(' \u00b7 ');
+      zb.style.display = 'block';
+    } else zb.style.display = 'none';
+  }
 }
 
 function openModal(county) {
@@ -1582,7 +1603,7 @@ function openModal(county) {
     const sorted = [...DATA].filter(c=>c.latest&&c.latest.zhvi!=null).sort((a,b)=>b.latest.zhvi-a.latest.zhvi);
   const rank = sorted.findIndex(c=>c.county===county)+1;
   (document.getElementById('s-rank')||{}).textContent = rank>0 ? '#'+rank+' of '+sorted.length : '—';
-  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply);
+  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   // Default chart to current map metric
   const defaultMetric = mapMetric;
   renderRankBadge('county', county, defaultMetric);
@@ -2856,7 +2877,6 @@ function drawForecastChart(name, hist) {
 }
 
 function drawAnnualLineChart(county, cmetric, histOverride, isZip, _sliderFilter) {
-  if (cmetric === 'zf_value' && drawForecastChart(county, histOverride != null ? histOverride : (dataMap[county] && dataMap[county].history))) return;
   const d = histOverride != null ? {history: histOverride} : dataMap[county];
   if (!d || !d.history) { showNoDataMessage(county, cmetric); return; }
   chartMetric = cmetric;
@@ -3603,7 +3623,7 @@ function openMetroModal(rid) {
     return rank > 0 ? '#'+rank+' of '+sorted.length : '—';
   })();
   renderRankBadge('metro', rid, mapMetric);
-  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply);
+  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
   setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
@@ -3771,7 +3791,7 @@ function openStateModal() {
   (document.getElementById('s-ptaxrate')||{}).textContent = l.property_tax_rate != null ? l.property_tax_rate.toFixed(2)+'%' : '—';
   (document.getElementById('s-rank')||{}).textContent = 'Statewide';
   (document.getElementById('ut-rank')||{textContent:''}).textContent = ''; { const s = document.querySelector('.upper-third-rank-section'); if (s) s.style.display = 'none'; }
-  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply);
+  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
   document.getElementById('modal-overlay').classList.add('visible');
   setTimeout(() => {
     document.querySelectorAll('.chart-tab[data-cmetric]').forEach(t=>t.classList.remove('active'));
@@ -3962,7 +3982,7 @@ function openZipModal(zip) {
   const sorted = ZIP_DATA.filter(z=>z.latest&&z.latest.zhvi!=null).sort((a,b)=>b.latest.zhvi-a.latest.zhvi);
   const rank = sorted.findIndex(z=>z.zip===zip)+1;
   (document.getElementById('s-rank')||{}).textContent = rank>0 ? '#'+rank+' of '+sorted.length : '—';
-  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply);
+  setPendingRatioBadge(l.pending_ratio, l.rf_months_supply, l);
 
   // Chart tabs
   const defaultMetric = mapMetric;
