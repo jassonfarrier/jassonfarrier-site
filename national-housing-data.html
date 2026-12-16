@@ -345,7 +345,7 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #zf-badge .mkt-name{font-size:12px!important;letter-spacing:.3px!important;text-transform:none!important;color:#0d1e42!important;font-weight:800!important}
 #zf-badge .mkt-val{font-size:24px!important}
 #zf-badge .zf-sub{font-size:11px;font-weight:600;color:rgba(13,30,66,0.6)}
-.box-help{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(13,30,66,0.14);color:rgba(13,30,66,0.6);font-size:9px;font-weight:800;text-decoration:none;margin-left:5px;vertical-align:middle;letter-spacing:0;text-transform:none}
+.box-help{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:rgba(13,30,66,0.14);color:rgba(13,30,66,0.6);font-size:9px;font-weight:800;text-decoration:none;margin-left:5px;vertical-align:middle;flex-shrink:0;letter-spacing:0;text-transform:none}
 .box-help:hover{background:#0d1e42;color:#fff}
 #line-chart .chart-card{transform-box:fill-box;transform-origin:center;transform:scale(.73)}
 </style>
@@ -475,9 +475,9 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
         <div class="chart-label">Chart Type</div>
         <select id="chart-metric-select-mobile" style="display:none;width:100%;margin-bottom:8px;padding:9px 14px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:600;color:#0d1e42;background:#fff;border:1.5px solid #0d1e42;border-radius:8px;-webkit-appearance:none;appearance:none"></select>
         <div class="modal-left-sticky"><div id="pending-ratio-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-axis"><span class="b">&larr; Buyers</span><span class="s">Sellers &rarr;</span></div>
+          <div class="mkt-axis"><span class="b">&larr; Buyers</span><a class="box-help" href="/ohio-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is the pending ratio?">?</a><span class="s">Sellers &rarr;</span></div>
           <div class="mkt-row" id="mkt-pr">
-            <div class="mkt-top"><span class="mkt-name">Pending Ratio<a class="box-help" href="/ohio-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is this?">?</a> <span class="src-tag">Realtor.com</span></span><span class="mkt-val" id="pending-ratio-val"></span></div>
+            <div class="mkt-top"><span class="mkt-name">Pending Ratio <span class="src-tag">Realtor.com</span></span><span class="mkt-val" id="pending-ratio-val"></span></div>
             <div class="mkt-track"><span class="mkt-dot"></span></div>
           </div>
           <div class="mkt-row" id="mkt-mos">
@@ -486,8 +486,8 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
             <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
           </div>
         </div><div id="zf-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-top"><span class="mkt-name">Zillow Forecast<a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is this?">?</a></span><span class="mkt-val" id="zf-val"></span></div>
-          <div class="zf-sub" id="zf-sub"></div>
+          <div class="mkt-top"><span class="mkt-name">Zillow Forecast</span><span class="mkt-val" id="zf-val"></span></div>
+          <div class="zf-sub"><span id="zf-sub"></span><a class="box-help" href="/ohio-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?">?</a></div>
         </div></div><!-- end modal-left-sticky -->
         <div class="modal-left-scroll"><div class="chart-tabs" id="chart-tabs">
           
