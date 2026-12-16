@@ -3274,7 +3274,6 @@ function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
   if (typeof _cmpHook === 'function' && _cmpHook(histOverride != null ? histOverride : ((typeof dataMap !== 'undefined' && dataMap[county]) || {}).history, cmetric)) return;
   if ((cmetric === 'zf_value' || cmetric === 'zf_sales') && drawForecastBars(county, cmetric, histOverride != null ? histOverride : (dataMap[county] && dataMap[county].history))) return;
   const sliderWrap = document.getElementById('chart-slider-wrap');
-  if (sliderWrap && !keepSlider) sliderWrap.style.display = 'none';
   const d = histOverride != null ? {history: histOverride} : dataMap[county];
   if (!d || !d.history) return;
   chartMetric = cmetric;
@@ -3289,7 +3288,18 @@ function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
     const [yr, mo] = r.date.split('-');
     if (mo === anchorMonth) byYear[yr] = r;
   });
-  const rows = Object.keys(byYear).sort().map(yr => byYear[yr]).slice(_isPhone() ? -6 : 0);
+  const _allYR = Object.keys(byYear).sort().map(yr => byYear[yr]);
+  // Year slider on every yearly line chart (charts that bring their own slider pass keepSlider)
+  if (!keepSlider) {
+    if (_allYR.length > 2) {
+      const _h = d.history, _c = county, _cm = cmetric, _z = isZip;
+      _chartHistoryFull = null;
+      _initChartSlider(_allYR);
+      _chartSliderRedraw = () => drawAnnualLineChart(_c, _cm, _h, _z, true);
+    } else if (sliderWrap) sliderWrap.style.display = 'none';
+  }
+  const _useSl = keepSlider || _allYR.length > 2;
+  const rows = _allYR.filter(r => { if (!_useSl || chartSliderStartYr == null) return true; const y = parseInt(r.date.slice(0,4)); return y >= chartSliderStartYr && y <= chartSliderEndYr; }).slice(_isPhone() ? -6 : 0);
   if (!rows.length) return;
 
   const suffix = isZip ? '' : ' County';
@@ -3478,10 +3488,10 @@ function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
     .on('mouseleave', function() { hoverCard.style('opacity',0); hoverDot.style('opacity',0); });
 }
 
-function drawAnnualBarChart(county, cmetric, histOverride, isZip) {
+function drawAnnualBarChart(county, cmetric, histOverride, isZip, _fromSlider) {
   if (typeof _cmpHook === 'function' && _cmpHook(histOverride != null ? histOverride : ((typeof dataMap !== 'undefined' && dataMap[county]) || {}).history, cmetric)) return;
   const sliderWrap = document.getElementById('chart-slider-wrap');
-  if (sliderWrap) sliderWrap.style.display = 'none';
+  if (sliderWrap && !_fromSlider) sliderWrap.style.display = 'none';
   const d = histOverride != null ? {history: histOverride} : dataMap[county];
   if (!d || !d.history) return;
   chartMetric = cmetric;
@@ -3492,7 +3502,16 @@ function drawAnnualBarChart(county, cmetric, histOverride, isZip) {
     const [yr, mo] = r.date.split('-');
     if (!byYear[yr] || mo === '06') byYear[yr] = r;
   });
-  const rows = Object.keys(byYear).sort().map(yr => ({year: yr, val: byYear[yr][cmetric]}));
+  const _allAB = Object.keys(byYear).sort().map(yr => ({year: yr, val: byYear[yr][cmetric], date: yr + '-06'}));
+  // Year slider on every yearly bar chart
+  if (!_fromSlider && _allAB.length > 2) {
+    const _h = d.history, _c = county, _cm = cmetric, _z = isZip;
+    _chartHistoryFull = null;
+    _initChartSlider(_allAB);
+    _chartSliderRedraw = () => drawAnnualBarChart(_c, _cm, _h, _z, true);
+  }
+  const _abSl = _fromSlider || _allAB.length > 2;
+  const rows = _allAB.filter(r => !_abSl || chartSliderStartYr == null || (+r.year >= chartSliderStartYr && +r.year <= chartSliderEndYr));
 
   const _abSuffix = isZip ? '' : ' County';
   document.getElementById('chart-label').textContent = METRICS[cmetric].label + ' — ' + county + _abSuffix + ' (Annual · June)';
@@ -5559,11 +5578,29 @@ function _cmpRender() {
   }
   _cmpDraw(ser, pending);
 }
-function _cmpDraw(ser, pending) {
+function _cmpDraw(ser, pending, fromSlider) {
   const A = _CMP.a, B = _CMP.b, COL = {}; COL[A] = '#1a5296'; COL[B] = '#d9822b';
   const lbl = m => (METRICS[m] && METRICS[m].label) || m;
   const fmtV = m => v => { try { return METRICS[m].fmt(v); } catch (e) { return String(v); } };
-  ['chart-slider-wrap', 'pct-toggle', 'btn-record-high'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  ['pct-toggle', 'btn-record-high'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = 'none'; });
+  // Year slider: set up on a fresh draw, then each slider move redraws with the chosen years
+  const _union = [].concat(ser[_CMP.a] || [], ser[_CMP.b] || []).sort((p, q) => p.date < q.date ? -1 : 1);
+  const _span = _union.length ? (+_union[_union.length - 1].date.slice(0, 4)) - (+_union[0].date.slice(0, 4)) : 0;
+  if (!fromSlider) {
+    const sw = document.getElementById('chart-slider-wrap');
+    if (_span >= 2 && typeof _initChartSlider === 'function') {
+      _initChartSlider(_union.map(p => ({date: p.date})));
+      const _serFull = ser;
+      const fn = () => { if (_CMP.on && _CMP.b) _cmpDraw(_serFull, pending, true); };
+      window._cmpSliderFn = fn;
+      if (typeof _chartSliderRedraw !== 'undefined') _chartSliderRedraw = fn;
+      if (typeof _chartRenderMode !== 'undefined') _chartRenderMode = 'compare';
+    } else if (sw) sw.style.display = 'none';
+  }
+  if (_span >= 2 && chartSliderStartYr != null && chartSliderEndYr != null) {
+    const s0 = {}; Object.keys(ser).forEach(k => { s0[k] = ser[k] ? ser[k].filter(p => { const y = +p.date.slice(0, 4); return y >= chartSliderStartYr && y <= chartSliderEndYr; }) : ser[k]; });
+    ser = s0;
+  }
   const place = (document.getElementById('modal-county') || {}).textContent || '';
   const all = [].concat(ser[A] || [], ser[B] || []);
   const yrs = all.length ? [d3.min(all, p => p.date).slice(0, 4), d3.max(all, p => p.date).slice(0, 4)] : null;
