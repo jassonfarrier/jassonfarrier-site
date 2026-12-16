@@ -554,13 +554,7 @@ function _phoneKeyPts(rows, get) {
 }
 // years to label: desktop = every other year (or all, when deskAll); phone = spaced to fit, always ending on the latest year
 function _yearsToLabel(years, w, px, deskAll) {
-  if (!_isPhone()) {
-    if (deskAll) return years;
-    // every other year; long histories step up (every 4th, 6th...) so labels never overlap
-    let st = Math.max(2, Math.ceil(years.length * px / Math.max(w || 0, 1)));
-    if (st % 2) st++;
-    return years.filter((_, i) => i % st === 0);
-  }
+  if (!_isPhone()) return deskAll ? years : years.filter((_, i) => i % 2 === 0);
   w = _phoneW(w);
   const n = years.length, step = Math.max(1, Math.ceil(n * px / Math.max(w || 0, 1)));
   return years.filter((_, i) => (n - 1 - i) % step === 0);
@@ -3342,7 +3336,10 @@ function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
   }
 
   // Every other year gets a label; always include last
-  const labelSet = new Set(_yearsToLabel(allYears, iw, 44));
+  // Case-Shiller only: wider even steps so labels never overlap on its long history
+  const _csYears = (yrs, w, px) => { let st = Math.max(2, Math.ceil(yrs.length * px / Math.max(w || 0, 1))); if (st % 2) st++; return yrs.filter((_, i) => i % st === 0 && (yrs.length - 1 - i >= st / 2 || i === yrs.length - 1)); };
+  const _ytl = (yrs, w, px) => (cmetric === 'cs_index' && !_isPhone()) ? _csYears(yrs, w, px) : _yearsToLabel(yrs, w, px);
+  const labelSet = new Set(_ytl(allYears, iw, 44));
   labelSet.add(allYears[allYears.length-1]);
 
   // Dots on every year
@@ -3363,7 +3360,7 @@ function drawAnnualLineChart(county, cmetric, histOverride, isZip, keepSlider) {
     .text(r=>fmtC(r[cmetric]));
 
   // X axis — every other year
-  const xTicks = _yearsToLabel(allYears, iw, 34);
+  const xTicks = _ytl(allYears, iw, 34);
   g.append('g').attr('transform',`translate(0,${ih})`)
     .call(d3.axisBottom(x).tickValues(xTicks).tickSize(0).tickFormat(yv => { const pr = rows.find(r => r.date.slice(0,4) === yv); return pr && pr._ptLabel ? pr._ptLabel : yv; }))
     .call(ax=>ax.select('.domain').remove())
