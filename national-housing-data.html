@@ -5588,6 +5588,7 @@ function _cmpRender() {
   }
   _cmpDraw(ser, pending);
 }
+function _cmpShort(m) { const l = (METRICS[m] && METRICS[m].label) || m; return l.replace(/\s*\(.*\)\s*$/, '') || l; }
 function _cmpDraw(ser, pending, fromSlider) {
   const A = _CMP.a, B = _CMP.b, COL = {}; COL[A] = '#1a5296'; COL[B] = '#d9822b';
   const lbl = m => (METRICS[m] && METRICS[m].label) || m;
@@ -5615,7 +5616,7 @@ function _cmpDraw(ser, pending, fromSlider) {
   const all = [].concat(ser[A] || [], ser[B] || []);
   const yrs = all.length ? [d3.min(all, p => p.date).slice(0, 4), d3.max(all, p => p.date).slice(0, 4)] : null;
   document.getElementById('chart-label').textContent = lbl(A) + ' vs ' + lbl(B) + ' — ' + place + (yrs ? ' (' + yrs[0] + '–' + yrs[1] + ')' : '');
-  const utm = document.getElementById('ut-metric'); if (utm) utm.textContent = lbl(A) + ' vs ' + lbl(B);
+  const utm = document.getElementById('ut-metric'); if (utm) utm.textContent = _cmpShort(A) + ' vs ' + _cmpShort(B);
   const srcHtml = sourceForMetric(A) + ' &middot; ' + sourceForMetric(B);
   const uts = document.getElementById('ut-source'); if (uts) uts.innerHTML = srcHtml;
   const src = document.querySelector('.attr-source'); if (src) src.innerHTML = 'Source: <span class="attr-source-name">' + srcHtml + '</span>';
@@ -5632,15 +5633,20 @@ function _cmpDraw(ser, pending, fromSlider) {
 
   // Legend
   const leg = lsvg.append('g').attr('transform', 'translate(' + m.left + ',18)');
-  let lx = 0;
+  // Short names (no parenthetical) so the legend fits; the second item drops to a new line if it still would not
+  let lx = 0, ly = 0;
+  const legMax = W - m.left - 16;
   [A, B].forEach((k, i) => {
     const s = ser[k];
     const last = s && s.length ? s[s.length - 1] : null;
-    const txt = lbl(k) + (i === 0 ? ' (left scale)' : ' (right scale)') + (last ? ': ' + fmtV(k)(last.v) : (pending.indexOf(k) >= 0 ? ': loading…' : ': no data here'));
-    const it = leg.append('g').attr('transform', 'translate(' + lx + ',0)');
+    const txt = _cmpShort(k) + (i === 0 ? ' (left)' : ' (right)') + (last ? ': ' + fmtV(k)(last.v) : (pending.indexOf(k) >= 0 ? ': loading…' : ': no data here'));
+    const it = leg.append('g');
     it.append('line').attr('x1', 0).attr('x2', 22).attr('y1', 0).attr('y2', 0).attr('stroke', COL[k]).attr('stroke-width', 4).attr('stroke-linecap', 'round');
     const t = it.append('text').attr('x', 30).attr('y', 4).attr('font-family', 'Montserrat,sans-serif').attr('font-size', '13px').attr('font-weight', '700').attr('fill', COL[k]).text(txt);
-    lx += 30 + (t.node().getComputedTextLength ? t.node().getComputedTextLength() : txt.length * 7) + 28;
+    const w = 30 + (t.node().getComputedTextLength ? t.node().getComputedTextLength() : txt.length * 7);
+    if (lx > 0 && lx + w > legMax) { lx = 0; ly += 20; }
+    it.attr('transform', 'translate(' + lx + ',' + ly + ')');
+    lx += w + 28;
   });
 
   if (!all.length) {
