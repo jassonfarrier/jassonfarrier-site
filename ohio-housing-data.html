@@ -473,7 +473,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
             <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
           </div>
         </div><div id="zf-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-top"><span class="mkt-name">Zillow Forecast <span style="font-weight:600">(next 12 months)</span></span><span class="mkt-val" id="zf-val"></span></div>
+          <div class="mkt-top"><span class="mkt-name">Zillow Forecast</span><span class="mkt-val" id="zf-val"></span></div>
           <div class="zf-sub" id="zf-sub"></div>
         </div></div><!-- end modal-left-sticky -->
         <div class="modal-left-scroll"><div class="chart-tabs" id="chart-tabs">
@@ -1578,7 +1578,7 @@ function setPendingRatioBadge(val, mos, lt) {
       const parts = [];
       if (has(z.zf_value_1m)) parts.push('1 mo: ' + pc(z.zf_value_1m));
       if (has(z.zf_value_3m)) parts.push('3 mo: ' + pc(z.zf_value_3m));
-      document.getElementById('zf-sub').textContent = parts.join(' \u00b7 ');
+      document.getElementById('zf-sub').textContent = 'Next 12 months' + (parts.length ? ' \u00b7 ' + parts.join(' \u00b7 ') : '');
       zb.style.display = 'block';
     } else zb.style.display = 'none';
   }
