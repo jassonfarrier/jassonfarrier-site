@@ -554,7 +554,13 @@ function _phoneKeyPts(rows, get) {
 }
 // years to label: desktop = every other year (or all, when deskAll); phone = spaced to fit, always ending on the latest year
 function _yearsToLabel(years, w, px, deskAll) {
-  if (!_isPhone()) return deskAll ? years : years.filter((_, i) => i % 2 === 0);
+  if (!_isPhone()) {
+    if (deskAll) return years;
+    // every other year; long histories step up (every 4th, 6th...) so labels never overlap
+    let st = Math.max(2, Math.ceil(years.length * px / Math.max(w || 0, 1)));
+    if (st % 2) st++;
+    return years.filter((_, i) => i % st === 0);
+  }
   w = _phoneW(w);
   const n = years.length, step = Math.max(1, Math.ceil(n * px / Math.max(w || 0, 1)));
   return years.filter((_, i) => (n - 1 - i) % step === 0);
