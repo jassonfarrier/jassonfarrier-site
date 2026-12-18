@@ -5089,11 +5089,27 @@ searchInput.addEventListener('input', e => {
 });
 searchInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') { searchResults.style.display='none'; searchInput.blur(); }
-  if (e.key === 'Enter') {
-    const first = searchResults.querySelector('li');
-    if (first) first.click();
-  }
+  if (e.key === 'Enter') { e.preventDefault(); _searchEnter(); }
 });
+// Enter works from any map layer, even before the result list has appeared (ZIP results
+// load a moment after typing). It waits for the first result for this exact text and
+// picks it; the pick switches the map to that layer and zooms there, keeping the metric.
+let _searchPendingQ = null;
+function _searchEnter() {
+  const q = searchInput.value.trim();
+  if (!q) return;
+  const shown = searchResults.style.display !== 'none' ? searchResults.querySelector('li') : null;
+  if (shown) { shown.click(); return; }
+  _searchPendingQ = q;
+  doSearch(q);
+  const t0 = Date.now();
+  const iv = setInterval(() => {
+    if (_searchPendingQ !== q || searchInput.value.trim() !== q) { clearInterval(iv); return; }
+    const li = searchResults.querySelector('li');
+    if (li) { clearInterval(iv); _searchPendingQ = null; li.click(); }
+    else if (Date.now() - t0 > 20000) { clearInterval(iv); _searchPendingQ = null; }
+  }, 150);
+}
 searchClear.addEventListener('click', () => {
   searchInput.value = ''; searchClear.style.display='none'; searchResults.style.display='none'; searchInput.focus();
 });
