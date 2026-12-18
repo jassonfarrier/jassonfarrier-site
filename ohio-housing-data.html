@@ -429,7 +429,7 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
 </div>
 <div id="search-bar">
   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(0,0,0,0.35)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-  <input id="search-input" type="text" placeholder="Search counties or ZIP codes…" autocomplete="off" style="flex:1;min-width:160px">
+  <input id="search-input" type="text" placeholder="Search Ohio, metro, county, or ZIP…" autocomplete="off" style="flex:1;min-width:160px">
   <button id="search-clear" style="display:none">✕</button>
   <div style="width:1px;height:18px;background:rgba(0,0,0,0.12);flex-shrink:0"></div>
   <div class="mode-pills">
@@ -3543,7 +3543,7 @@ function setMode(mode) {
   ['state','metro','county','zip'].forEach(m => {
     document.getElementById('pill-'+m).classList.toggle('active', mode===m);
   });
-  const placeholders = {state:'Ohio statewide data', metro:'Search Ohio metros…', county:'Search Ohio counties…', zip:'Search ZIP codes…'};
+  const placeholders = {state:'Search Ohio, metro, county, or ZIP…', metro:'Search Ohio, metro, county, or ZIP…', county:'Search Ohio, metro, county, or ZIP…', zip:'Search Ohio, metro, county, or ZIP…'};
   document.getElementById('search-input').placeholder = placeholders[mode] || 'Search…';
   document.getElementById('search-results').style.display='none';
 
@@ -3939,6 +3939,8 @@ function renderStateChart(name, cmetric, d) {
 let zipGeoJSON = null;
 function loadZipData() {
   if (zipDataLoaded) { renderColors('zip'); return; }
+  if (window._zipLoadBusy) return;
+  window._zipLoadBusy = true;
   const ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tZXJxd2pmcm5tenFnZHBncnlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzOTIwNjcsImV4cCI6MjA5NTk2ODA2N30.aNUfPbiTdURkO6gbDBo7BGyJ1m_AH6vKh8eoEkZjZNI';
   Promise.all([
     fetch('/ohio-zips.geojson').then(r=>r.json()),
@@ -3992,7 +3994,7 @@ function loadZipData() {
     zipGeoJSON = geojson;
     map.getSource('ohio-zips').setData(geojson);
     renderColors('zip');
-  }).catch(err => console.error('ZIP data load error:', err));
+  }).catch(err => { window._zipLoadBusy = false; console.error('ZIP data load error:', err); });
 }
 
 
@@ -4188,44 +4190,62 @@ function doSearch(q) {
     return;
   }
 
-  // Metro search
-  if (mapMode === 'metro') {
-    const ql = raw.toLowerCase();
-    const metroNames = METRO_DATA.map(d => d.metro);
-    const matches = metroNames.filter(n => n.toLowerCase().startsWith(ql))
-      .concat(metroNames.filter(n => !n.toLowerCase().startsWith(ql) && n.toLowerCase().includes(ql)))
-      .slice(0, 8);
-    if (!matches.length) { searchResults.style.display='none'; return; }
-    matches.forEach(name => {
-      const li = document.createElement('li');
-      const d = METRO_DATA.find(x => x.metro === name);
-      const val = d && d.latest && d.latest[mapMetric] != null ? METRICS[mapMetric].fmt(Number(d.latest[mapMetric])) : '';
-      li.innerHTML = `<div>${name}</div><div class="sr-sub">Metro · ${METRICS[mapMetric].label}${val?' — '+val:''}</div>`;
-      li.addEventListener('click', () => selectMetro(d.region_id));
-      searchResults.appendChild(li);
-    });
-    searchResults.style.display = 'block';
-    return;
-  }
-
-  // County search (no mode switch until selection)
+  // Universal search: Ohio (statewide), metros and counties are searched together whatever
+  // layer is showing; picking one switches the map to that layer and zooms there.
   const ql = raw.toLowerCase();
-  const matches = COUNTY_NAMES.filter(n => n.toLowerCase().startsWith(ql))
-    .concat(COUNTY_NAMES.filter(n => !n.toLowerCase().startsWith(ql) && n.toLowerCase().includes(ql)))
-    .slice(0, 8);
+  if (!metroDataLoaded) {
+    loadMetroData();
+    const wq = raw;
+    const wait = setInterval(() => {
+      if (metroDataLoaded) { clearInterval(wait); if (searchInput.value.trim() === wq) doSearch(wq); }
+    }, 150);
+    setTimeout(() => clearInterval(wait), 20000);
+  }
+  const fmtVal = d => d && d.latest && d.latest[mapMetric] != null ? METRICS[mapMetric].fmt(Number(d.latest[mapMetric])) : '';
+  const cands = [];
+  if ('ohio'.includes(ql) || ql.startsWith('ohio') || 'statewide'.startsWith(ql)) {
+    cands.push({label: 'Ohio', sub: 'State', starts: 'ohio'.startsWith(ql) || 'statewide'.startsWith(ql), action: () => selectOhioState()});
+  }
+  METRO_DATA.forEach(d => {
+    if (!d.metro || !d.metro.toLowerCase().includes(ql)) return;
+    const val = fmtVal(d);
+    cands.push({label: d.metro, sub: 'Metro' + (val ? ' · ' + METRICS[mapMetric].label + ': ' + val : ''), starts: d.metro.toLowerCase().startsWith(ql), action: () => selectMetro(d.region_id)});
+  });
+  COUNTY_NAMES.forEach(name => {
+    const full = (name + ' county').toLowerCase();
+    if (!full.includes(ql) && !(name + ' county, oh').toLowerCase().includes(ql)) return;
+    const val = fmtVal(dataMap[name]);
+    cands.push({label: name + ' County, OH', sub: 'County' + (val ? ' · ' + METRICS[mapMetric].label + ': ' + val : ''), starts: full.startsWith(ql), action: () => selectCounty(name)});
+  });
+  cands.sort((x, y) => (x.starts !== y.starts) ? (x.starts ? -1 : 1) : x.label.localeCompare(y.label));
+  const matches = cands.slice(0, 10);
   if (!matches.length) { searchResults.style.display='none'; return; }
-  matches.forEach(name => {
+  matches.forEach(m => {
     const li = document.createElement('li');
-    const d = dataMap[name];
-    const val = d && d.latest && d.latest[mapMetric] != null ? METRICS[mapMetric].fmt(Number(d.latest[mapMetric])) : '';
-    li.innerHTML = `<div>${name} County, OH</div><div class="sr-sub">${METRICS[mapMetric].label}${val?' — '+val:''}</div>`;
-    li.addEventListener('click', () => selectCounty(name));
+    li.innerHTML = `<div>${m.label}</div><div class="sr-sub">${m.sub}</div>`;
+    li.addEventListener('click', m.action);
     searchResults.appendChild(li);
   });
   searchResults.style.display = 'block';
 }
 
+function selectOhioState() {
+  searchInput.value = 'Ohio';
+  searchResults.style.display = 'none';
+  searchClear.style.display = 'block';
+  if (!map) return;
+  if (mapMode !== 'state') setMode('state');
+  map.fitBounds([[-84.82, 38.40], [-80.52, 41.98]], {padding: 60, duration: 800, bearing: map.getBearing(), pitch: map.getPitch()});
+}
+
 function selectZip(zip) {
+  if (map && (!zipDataLoaded || !zipGeoJSON)) {
+    searchResults.style.display = 'none';
+    if (mapMode !== 'zip') setMode('zip'); else loadZipData();
+    const wait = setInterval(() => { if (zipDataLoaded && zipGeoJSON) { clearInterval(wait); selectZip(zip); } }, 150);
+    setTimeout(() => clearInterval(wait), 20000);
+    return;
+  }
   const d = zipDataMap[zip];
   searchInput.value = zip + (d && d.city ? ' — ' + d.city + ', ' + (d.state_id || 'OH') : '');
   searchResults.style.display = 'none';
@@ -4266,6 +4286,7 @@ function selectMetro(rid) {
   searchResults.style.display = 'none';
   searchClear.style.display = 'block';
   if (mapMode !== 'metro') setMode('metro');
+  if (!metroGeoJSON) { const wait = setInterval(() => { if (metroGeoJSON) { clearInterval(wait); selectMetro(rid); } }, 150); setTimeout(() => clearInterval(wait), 20000); return; }
   if (selectedMetro) { try{map.setFeatureState({source:'ohio-metros',id:selectedMetro},{selected:false})}catch(e){} }
   selectedMetro = rid;
   try{map.setFeatureState({source:'ohio-metros',id:selectedMetro},{selected:true})}catch(e){}
@@ -4295,6 +4316,7 @@ function selectCounty(name) {
   searchResults.style.display = 'none';
   searchClear.style.display = 'block';
   if (!map) return;
+  if (mapMode !== 'county') setMode('county');
 
   const fips = Object.keys(FIPS_NAME).find(k => FIPS_NAME[k] === name);
   if (!fips) return;
@@ -4352,11 +4374,27 @@ searchInput.addEventListener('input', e => {
 });
 searchInput.addEventListener('keydown', e => {
   if (e.key === 'Escape') { searchResults.style.display='none'; searchInput.blur(); }
-  if (e.key === 'Enter') {
-    const first = searchResults.querySelector('li');
-    if (first) first.click();
-  }
+  if (e.key === 'Enter') { e.preventDefault(); _searchEnter(); }
 });
+// Enter works from any map layer, even before the result list has appeared (ZIP results
+// load a moment after typing). It waits for the first result for this exact text and
+// picks it; the pick switches the map to that layer and zooms there, keeping the metric.
+let _searchPendingQ = null;
+function _searchEnter() {
+  const q = searchInput.value.trim();
+  if (!q) return;
+  const shown = searchResults.style.display !== 'none' ? searchResults.querySelector('li') : null;
+  if (shown) { shown.click(); return; }
+  _searchPendingQ = q;
+  doSearch(q);
+  const t0 = Date.now();
+  const iv = setInterval(() => {
+    if (_searchPendingQ !== q || searchInput.value.trim() !== q) { clearInterval(iv); return; }
+    const li = searchResults.querySelector('li');
+    if (li) { clearInterval(iv); _searchPendingQ = null; li.click(); }
+    else if (Date.now() - t0 > 20000) { clearInterval(iv); _searchPendingQ = null; }
+  }, 150);
+}
 searchClear.addEventListener('click', () => {
   searchInput.value = ''; searchClear.style.display='none'; searchResults.style.display='none'; searchInput.focus();
 });
