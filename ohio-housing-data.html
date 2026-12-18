@@ -5079,3 +5079,36 @@ function _bigVal(sel) {
   while (fs > 30 && n.getComputedTextLength() > w - pad) { fs -= 2; sel.attr('font-size', fs + 'px'); }
 }
 </script>
+<script>
+// Chart text 10% larger on every chart (all metrics, levels, compare). Runs after each draw.
+// Headline hover numbers (30px+) are left alone: they size themselves to fit their box.
+(function(){
+  var SCALE = 1.10;
+  function px(v){ var n = parseFloat(v); return isNaN(n) ? null : n; }
+  function bump(svg){
+    var els = svg.querySelectorAll('text, tspan');
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var own = el.style.fontSize || el.getAttribute('font-size');
+      if (el.tagName.toLowerCase() === 'tspan' && !own) continue; // inherits its text's size
+      var cur = own ? px(own) : px(getComputedStyle(el).fontSize);
+      if (cur == null) continue;
+      var done = el.getAttribute('data-fs');
+      if (done && Math.abs(px(done) - cur) < 0.01) continue;      // already bumped
+      if (cur >= 30) continue;
+      var nv = Math.round(cur * SCALE * 100) / 100;
+      el.style.fontSize = nv + 'px';
+      el.setAttribute('data-fs', String(nv));
+    }
+  }
+  function start(){
+    var svg = document.getElementById('line-chart');
+    if (!svg) return;
+    var busy = false;
+    var run = function(){ if (busy) return; busy = true; requestAnimationFrame(function(){ bump(svg); busy = false; }); };
+    new MutationObserver(run).observe(svg, {childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'font-size']});
+    run();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
