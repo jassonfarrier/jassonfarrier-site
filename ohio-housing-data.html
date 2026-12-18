@@ -4785,6 +4785,13 @@ function _cmpNorm(rows, m) {
     seen[ds] = +v;
   });
   Object.keys(seen).sort().forEach(k => out.push({date: k, t: d3.timeParse('%Y-%m')(k), v: seen[k]}));
+  // One dot a year at this line's latest month (e.g. every November), same as the regular
+  // charts. Short series (under 3 years of that month) keep every month, as their own chart does.
+  if (out.length) {
+    const mm = out[out.length - 1].date.slice(5, 7);
+    const yearly = out.filter(p => p.date.slice(5, 7) === mm);
+    if (yearly.length >= 3) return yearly;
+  }
   return out;
 }
 function _cmpFromData(m) {
