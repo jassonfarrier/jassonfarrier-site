@@ -330,7 +330,6 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 <style id="tips-css">
 /* chart hover + click cards: smaller so two points are easy to click and compare */
 /* market sliders: Pending Ratio only (Months of Supply slider removed) */
-#mkt-mos{display:none!important}
 #mkt-pr{margin-bottom:0!important}
 /* Pending Ratio box: name + number on top, bar under it, Buyers/Sellers ends below; no source tag */
 .mkt-sliders{display:flex!important;flex-direction:column}
@@ -354,6 +353,20 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #mkt-pr .mkt-name,#zf-badge .mkt-name{display:block}
 #mkt-pr .mkt-val,#zf-badge .mkt-val{display:block;margin-top:5px;font-size:26px!important}
 .box-help:hover{background:#0d1e42;color:#fff}
+#pending-ratio-badge .mkt-title{order:0;font-family:Montserrat,sans-serif;font-size:12px;font-weight:800;letter-spacing:.3px;color:#0d1e42;line-height:1.3}
+#pending-ratio-badge #mkt-pr{order:1;margin:10px 0 0!important}
+#pending-ratio-badge .mkt-div{order:2;height:1px;background:rgba(13,30,66,0.1);margin:12px 0 0}
+#pending-ratio-badge #mkt-mos{order:3;display:block;margin:12px 0 0!important}
+#pending-ratio-badge .mkt-row{position:relative}
+#pending-ratio-badge .mkt-lab{display:block;padding-right:22px;font-size:11px;font-weight:700;color:#0d1e42;line-height:1.25}
+#pending-ratio-badge .mkt-vline{display:flex;align-items:baseline;gap:8px;margin-top:4px}
+#pending-ratio-badge .mkt-val{display:block;font-size:26px!important;font-weight:800;line-height:1;color:#0d1e42}
+#pending-ratio-badge .mkt-call{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap}
+#pending-ratio-badge .mkt-call.sell{color:#dc2626}#pending-ratio-badge .mkt-call.buy{color:#1d4ed8}#pending-ratio-badge .mkt-call.bal{color:#a16207}
+#pending-ratio-badge .mkt-row.empty .mkt-val{font-size:13px!important;font-weight:600;color:rgba(13,30,66,.45)}
+#pending-ratio-badge .mkt-row.empty .mkt-axis{opacity:.3}
+#pending-ratio-badge .mkt-track{margin-top:8px}
+#pending-ratio-badge .mkt-axis{order:initial;margin:6px 0 0!important}
 #line-chart .chart-card{transform-box:fill-box;transform-origin:center;transform:scale(.73)}
 </style>
 
@@ -482,15 +495,21 @@ function _payShort(v) { if (v == null || isNaN(v)) return ''; v = Number(v); ret
         <div class="chart-label">Chart Type</div>
         <select id="chart-metric-select-mobile" style="display:none;width:100%;margin-bottom:8px;padding:9px 14px;font-family:Montserrat,sans-serif;font-size:13px;font-weight:600;color:#0d1e42;background:#fff;border:1.5px solid #0d1e42;border-radius:8px;-webkit-appearance:none;appearance:none"></select>
         <div class="modal-left-sticky"><div id="pending-ratio-badge" class="mkt-sliders" style="display:none">
-          <div class="mkt-axis"><span class="b">&larr; Buyers</span><span class="s">Sellers &rarr;</span></div>
+          <div class="mkt-title">Buyer&rsquo;s Or Seller&rsquo;s Market?</div>
           <div class="mkt-row" id="mkt-pr">
-            <div class="mkt-top"><span class="mkt-name">Buyer&rsquo;s Or Seller&rsquo;s Market? <span class="src-tag">Realtor.com</span></span><a class="box-help" href="/national-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is the pending ratio?" aria-label="What is the pending ratio?">?</a><span class="mkt-val" id="pending-ratio-val"></span></div>
+            <a class="box-help" href="/national-housing-data-methodology#pending-ratio" target="_blank" rel="noopener" title="What is the pending ratio?" aria-label="What is the pending ratio?">?</a>
+            <div class="mkt-lab">Realtor.com Pending Ratio</div>
+            <div class="mkt-vline"><span class="mkt-val" id="pending-ratio-val"></span></div>
             <div class="mkt-track"><span class="mkt-dot"></span></div>
+            <div class="mkt-axis"><span class="b">&larr; Buyers</span><span class="s">Sellers &rarr;</span></div>
           </div>
+          <div class="mkt-div"></div>
           <div class="mkt-row" id="mkt-mos">
-            <div class="mkt-top"><span class="mkt-name">Months of Supply <span class="src-tag">Redfin</span></span><span class="mkt-val" id="mos-val"></span></div>
-            <div class="mkt-track mos"><span class="mkt-tick" style="left:40%"></span><span class="mkt-tick" style="left:60%"></span><span class="mkt-dot"></span></div>
-            <div class="mkt-note">Under 4 mo favors sellers &middot; 4&ndash;6 balanced &middot; over 6 favors buyers</div>
+            <a class="box-help" href="/national-housing-data-methodology#redfin-months-supply" target="_blank" rel="noopener" title="What is months of supply?" aria-label="What is months of supply?">?</a>
+            <div class="mkt-lab">Redfin Months of Supply</div>
+            <div class="mkt-vline"><span class="mkt-val" id="mos-val"></span></div>
+            <div class="mkt-track mos"><span class="mkt-dot"></span></div>
+            <div class="mkt-axis"><span class="b">&larr; Buyers</span><span class="s">Sellers &rarr;</span></div>
           </div>
         </div><div id="zf-badge" class="mkt-sliders" style="display:none">
           <div class="mkt-top"><span class="mkt-name">Next 12 Months</span><a class="box-help" href="/national-housing-data-methodology#zillow-forecast" target="_blank" rel="noopener" title="What is the Zillow forecast?" aria-label="What is the Zillow forecast?">?</a><span class="mkt-val" id="zf-val"></span></div>
@@ -1738,9 +1757,11 @@ function setPendingRatioBadge(val, mos, lt) {
     if (has(v)) row.querySelector('.mkt-dot').style.left = (clamp(pos) * 100) + '%';
   }
   setRow('mkt-pr', val, Math.max(Number(val), 0) / 1.5, has(val) ? Number(val).toFixed(2) : '');
-  setRow('mkt-mos', mos, 1 - Math.max(Number(mos), 0) / 10, has(mos) ? Number(mos).toFixed(1) + ' mo' : '');
+  // Months of supply: 8+ mo far left (buyers), 1 mo far right (sellers), the same 1-8 scale as
+  // Jasson's Market Status Report. No labels and no tick marks (his call, Dec 18, 2026).
+  setRow('mkt-mos', mos, (8 - Number(mos)) / 7, has(mos) ? Number(mos).toFixed(1) + ' mo' : '');
   // Buyer's Or Seller's Market box: hidden entirely when this place has no pending ratio
-  badge.style.setProperty('display', has(val) ? 'flex' : 'none', 'important');
+  badge.style.setProperty('display', (has(val) || has(mos)) ? 'flex' : 'none', 'important');
   const zb = document.getElementById('zf-badge');
   if (zb) {
     const z = lt || {};
