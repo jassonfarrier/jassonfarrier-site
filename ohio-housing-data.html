@@ -365,6 +365,14 @@ html.is-phone .upper-third-rank .rk-part{display:block}
 #pending-ratio-badge .mkt-row.empty .mkt-axis{opacity:.3}
 #pending-ratio-badge .mkt-track{margin-top:8px}
 #pending-ratio-badge .mkt-axis{order:initial;margin:6px 0 0!important}
+@media(min-width:769px){
+  /* Chart pop-up fills the screen below the top menu bar (68px): 98% wide, 12px gap top and bottom */
+  #modal-overlay{padding-top:68px;box-sizing:border-box}
+  #modal-wrapper{width:98vw!important}
+  #modal{width:98vw!important;height:calc(100vh - 92px)!important}
+  /* Left sidebar (market box, forecast, metric list) 15% larger */
+  .modal-left{zoom:1.15}
+}
 #line-chart .chart-card{transform-box:fill-box;transform-origin:center;transform:scale(.73)}
 </style>
 
