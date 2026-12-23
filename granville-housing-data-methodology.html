@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Granville Housing Data Methodology | Zillow, Realtor.com, Redfin & Census Sources</title>
+<meta name="description" content="How the metrics on the Ohio Housing Market Data page are defined, sourced, and calculated for every Ohio county, metro, and zip code. Definitions from Zillow, Realtor.com, Redfin, PropStream, and the U.S. Census Bureau.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Montserrat',sans-serif;color:#0D1E42;background:#f7f8fa;min-height:100vh;display:flex;flex-direction:column}
+
+nav{position:sticky;top:0;z-index:300;background:#fff;height:68px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 64px;border-bottom:1px solid #f5f5f5}
+.nav-brand{font-size:13px;font-weight:700;color:#0D1E42;text-decoration:none;white-space:nowrap}
+.nav-brand span{color:#0D1E42;font-weight:700}
+.nav-right{display:flex;gap:28px;align-items:center}
+.nav-right a{font-size:12px;font-weight:500;color:#9DA6AB;text-decoration:none;transition:color .2s}
+.nav-right a:hover,.nav-right a.active{color:#0D1E42;font-weight:700}
+.page-title{font-size:28px;font-weight:900;color:#0D1E42;letter-spacing:-0.5px;margin-bottom:8px}
+.page-subtitle{font-size:13px;color:#9DA6AB;font-weight:500;margin-bottom:12px;line-height:1.6}
+.back-link{display:inline-block;font-size:11px;font-weight:600;color:#0D1E42;text-decoration:none;margin-bottom:36px;letter-spacing:0.5px}
+.back-link:hover{text-decoration:underline}
+.intro{font-size:13px;color:#9DA6AB;line-height:1.8;margin-bottom:48px;border-left:3px solid #0D1E42;padding-left:16px}
+
+.source-section{margin-bottom:52px}
+.source-header{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:12px;border-bottom:2px solid #f5f5f5}
+.source-badge{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#fff;background:#0D1E42;padding:4px 10px;border-radius:4px}
+.source-link{font-size:11px;font-weight:500;color:#0D1E42;text-decoration:none}
+.source-link:hover{text-decoration:underline}
+
+.metric-card{background:#fff;border:1px solid rgba(0,0,0,0.08);border-radius:10px;padding:22px 24px;margin-bottom:12px}
+.metric-name{font-size:13px;font-weight:700;color:#0D1E42;margin-bottom:4px}
+.metric-tag{display:inline-block;font-size:9px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#9DA6AB;background:#f7f8fa;padding:2px 8px;border-radius:3px;margin-bottom:10px}
+.metric-provider-def{font-size:12px;color:#0D1E42;line-height:1.75;margin-bottom:8px}
+.metric-plain{font-size:12px;color:#0D1E42;font-weight:500;line-height:1.6;padding:10px 14px;background:#f7f8fa;border-radius:6px;border-left:3px solid #0D1E42}
+.metric-plain strong{font-weight:700}
+.metric-card.yoy{background:#f7f8fa;border-color:rgba(0,0,0,0.06)}
+.metric-card.yoy .metric-name{color:#0D1E42;font-weight:600}
+
+.page-wrap{max-width:780px;margin:0 auto;padding:56px 40px 80px}
+.site-footer{background:#fff;border-top:1px solid #f5f5f5;padding:24px 64px;margin-top:auto}
+.footer-nav{display:flex;gap:24px;margin-bottom:14px;flex-wrap:wrap}
+.footer-nav a{font-size:11px;font-weight:500;color:#9DA6AB;text-decoration:none}
+.footer-nav a:hover{color:#0D1E42}
+.footer-disclaimer{display:flex;align-items:flex-start;gap:12px}
+.footer-disclaimer img{width:24px;height:auto;opacity:0.5;flex-shrink:0;margin-top:2px}
+.footer-disclaimer p{font-size:10px;color:rgba(0,0,0,0.38);line-height:1.7}
+
+@media(max-width:768px){
+  nav{padding:0 20px}
+  .page-wrap{padding:36px 20px 60px}
+  .site-footer{padding:20px}
+  .page-title{font-size:22px}
+}
+
+/* ---- HAMBURGER / MOBILE MENU ---- */
+.nav-hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px;
+  z-index: 200;
+}
+.nav-hamburger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: #0D1E42;
+  border-radius: 2px;
+}
+.nav-mobile-menu {
+  display: none;
+  position: sticky;
+  top: 68px;
+  z-index: 99;
+  flex-direction: column;
+  background: #fff;
+  border-bottom: 1px solid #f5f5f5;
+  padding: 8px 24px 16px;
+}
+.nav-mobile-menu a {
+  font-size: 14px;
+  font-weight: 600;
+  color: #0D1E42;
+  text-decoration: none;
+  padding: 13px 0;
+  border-bottom: 1px solid #f5f5f5;
+  display: block;
+}
+.nav-mobile-menu a:last-child { border-bottom: none; }
+.nav-mobile-menu.open { display: flex; }
+</style>
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-KKVH0B7EZ0"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-KKVH0B7EZ0');
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Granville Housing Data Methodology",
+  "description": "How Jasson Farrier calculates and sources Ohio housing market metrics including home values, days on market, pending ratio, cancellation rate, delisted share, and distressed property data across Ohio counties, metros, and zip codes.",
+  "url": "https://jassonfarrier.com/granville-housing-data-methodology",
+  "author": {"@type": "Person", "name": "Jasson Farrier"},
+  "publisher": {"@type": "Person", "name": "Jasson Farrier"},
+  "mainEntityOfPage": "https://jassonfarrier.com/granville-housing-data-methodology"
+}
+</script>
+</head>
+<body>
+
+<nav>
+  <a href="/" class="nav-brand">Jasson Farrier <span>— Kiger Realty</span></a>
+  <div class="nav-right">
+    <a href="/housing-market-updates">Market Updates</a>
+    <a href="/data">Data</a>
+    <a href="/bio">About</a>
+    <a href="/contact">Contact</a>
+    <a href="https://www.youtube.com/@OhioHousingNerd" aria-label="YouTube" target="_blank" rel="noopener">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46A2.78 2.78 0 0 0 1.46 6.42 29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.54C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.96A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z" fill="#9DA6AB"/><polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="#fff"/></svg>
+    </a>
+      <button class="nav-hamburger" aria-label="Menu" onclick="document.querySelector('.nav-mobile-menu').classList.toggle('open')">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+<div class="nav-mobile-menu">
+  <a href="/housing-market-updates">Market Updates</a>
+  <a href="/data">Data</a>
+  <a href="/bio">About</a>
+  <a href="/contact">Contact</a>
+  <a href="https://www.youtube.com/@OhioHousingNerd">YouTube ↗</a>
+</div>
+
+<div class="page-wrap">
+  <a href="/granville-housing-data" class="back-link">← Back to Granville Housing Data</a>
+  <h1 class="page-title">Granville Housing Data Methodology</h1>
+  <p class="page-subtitle">How every metric on the data page is defined, sourced, and calculated.</p>
+  <p class="intro">Every metric on the Granville Housing Data page comes from a primary data provider — Zillow, Realtor.com, Redfin, or the U.S. Census Bureau — for Granville, Ohio (ZIP 43023). Definitions below are sourced directly from each provider, followed by a plain-English explanation of what the number actually tells you about the Granville housing market.</p>
+
+  <!-- ZILLOW -->
+  <div class="source-section">
+    <div class="source-header">
+      <span class="source-badge">Zillow</span>
+      <a href="https://www.zillow.com/research/data/" class="source-link" target="_blank" rel="noopener">zillow.com/research/data →</a>
+    </div>
+
+    <div class="metric-card" id="zhvi">
+      <div class="metric-name">SFH Home Value</div>
+      <div class="metric-tag">Monthly · Single-Family · Mid-Tier · Smoothed &amp; Seasonally Adjusted</div>
+      <p class="metric-provider-def">Zillow Home Value Index (ZHVI): a smoothed, seasonally adjusted measure of the typical single-family home value across a given region. It reflects the full distribution of home values — not just those that sold — and is reported for the middle tier of the market (33rd–67th percentile). Single-family only; condos and co-ops are excluded.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> What a mid-range single-family home in this Ohio county or city is worth right now, based on Zillow's estimate of the entire housing stock — not just homes that happened to sell that month.</div>
+    </div>
+
+    <div class="metric-card" id="median-list-price">
+      <div class="metric-name">Median List Price</div>
+      <div class="metric-tag">Monthly · Realtor.com · Active Listings</div>
+      <p class="metric-provider-def">The median (middle) asking price across all active for-sale listings in the given area for that month, as reported by Realtor.com. Unlike ZHVI, this reflects what sellers are currently asking — not an estimate of underlying home value — and can move with the mix of homes listed in a given month.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The middle asking price for homes currently for sale in this part of Ohio. It moves with what sellers are pricing homes at today, which can shift faster than actual home values if the type of homes hitting the market changes month to month.</div>
+    </div>
+
+    <div class="metric-card yoy" id="zhvi-yoy">
+      <div class="metric-name">SFH Home Value YOY %</div>
+      <div class="metric-tag">Monthly · Derived from ZHVI History</div>
+      <p class="metric-provider-def">Year-over-year percent change in single-family ZHVI, calculated by comparing the current month's value to the same month 12 months prior.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How much single-family home values in this part of Ohio have gone up or down compared to exactly one year ago.</div>
+    </div>
+
+    <div class="metric-card" id="zhvi-condo">
+      <div class="metric-name">Condo Home Value</div>
+      <div class="metric-tag">Monthly · Condo/Co-op · Mid-Tier · Smoothed &amp; Seasonally Adjusted</div>
+      <p class="metric-provider-def">Zillow Home Value Index (ZHVI): a smoothed, seasonally adjusted measure of the typical condo or co-op value across a given region. It reflects the full distribution of condo values — not just those that sold — and is reported for the middle tier of the market (33rd–67th percentile). Condos and co-ops only; single-family homes are excluded.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> What a mid-range condo in this Ohio market is worth right now, based on Zillow's estimate of the entire condo stock — not just units that happened to sell that month. Not all Ohio counties have condo data; rural markets with few condos may show N/A.</div>
+    </div>
+
+    <div class="metric-card yoy" id="zhvi-condo-yoy">
+      <div class="metric-name">Condo Home Value YOY %</div>
+      <div class="metric-tag">Monthly · Derived from Condo ZHVI History</div>
+      <p class="metric-provider-def">Year-over-year percent change in condo ZHVI, calculated by comparing the current month's value to the same month 12 months prior.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How much Ohio condo values have gone up or down compared to exactly one year ago.</div>
+    </div>
+    <div class="metric-card" id="zillow-forecast">
+      <div class="metric-name">Zillow Home Value Forecast</div>
+      <div class="metric-tag">Monthly · Zillow · Next 12 Months · U.S., Metros &amp; ZIP Codes</div>
+      <p class="metric-provider-def">Zillow's forecast of how much the Zillow Home Value Index (the typical home value) will change over the next 12 months. Zillow publishes it each month for the U.S., metros and ZIP codes. Zillow does not publish a forecast for counties or states.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Where Zillow thinks home values in this area are headed over the next year. The Zillow Forecast box shows it in dollars: the area's typical home value times Zillow's 12-month forecast, rounded to the nearest $100. Red means Zillow expects values to fall. This is a forecast, not a guarantee, and Zillow updates it every month.</div>
+    </div>
+  </div>
+
+  <!-- REALTOR.COM -->
+  <div class="source-section">
+    <div class="source-header">
+      <span class="source-badge">Realtor.com</span>
+      <a href="https://www.realtor.com/research/data/" class="source-link" target="_blank" rel="noopener">realtor.com/research/data →</a>
+    </div>
+
+    <div class="metric-card" id="active-listings">
+      <div class="metric-name">Active Listings</div>
+      <div class="metric-tag">Monthly · Count</div>
+      <p class="metric-provider-def">Realtor.com defines active listings as properties listed for sale that are not yet under contract as of month-end. This count reflects available supply in the market at that point in time.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many homes are sitting on the market available to buy right now in this Ohio county.</div>
+    </div>
+
+    <div class="metric-card yoy" id="active-listings-yoy">
+      <div class="metric-name">Active Listings YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in the active listing count compared to the same month in the prior year.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether there are more or fewer Ohio homes for sale than this time last year.</div>
+    </div>
+
+    <div class="metric-card" id="pending-sales">
+      <div class="metric-name">Pending Sales</div>
+      <div class="metric-tag">Monthly · Count</div>
+      <p class="metric-provider-def">Realtor.com defines pending listings as homes with an accepted offer that have not yet closed as of month-end. Pending sales lead closed sales by approximately 30–60 days.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Homes under contract in this Ohio market — the best leading indicator of where closed sales are heading in the next 30–60 days.</div>
+    </div>
+
+    <div class="metric-card yoy" id="pending-sales-yoy">
+      <div class="metric-name">Pending Sales YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in pending sales count compared to the same month in the prior year.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether buyer demand in this part of Ohio is stronger or weaker than it was a year ago.</div>
+    </div>
+
+    <div class="metric-card" id="pending-ratio">
+      <div class="metric-name">Pending Ratio</div>
+      <div class="metric-tag">Monthly · Realtor.com · Housing Inventory Core Metrics</div>
+      <p class="metric-provider-def">Realtor.com defines the pending ratio as the share of pending listings to active listings in a given market during the specified month.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many Ohio homes are under contract relative to how many are sitting available. The further the ratio rises above 1.0, the more leverage sellers have. The further it falls below 1.0, the more leverage buyers have.</div>
+    </div>
+
+    <div class="metric-card yoy" id="pending-ratio-yoy">
+      <div class="metric-name">Pending Ratio YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in the pending ratio compared to the same month in the prior year. Published by Realtor.com as part of their Housing Inventory Core Metrics.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Is the leverage in this Ohio market shifting toward sellers or buyers compared to a year ago — a rising number means sellers are gaining ground, a falling number means buyers are.</div>
+    </div>
+
+    <div class="metric-card" id="days-on-market">
+      <div class="metric-name">Days on Market</div>
+      <div class="metric-tag">Monthly · Median Days</div>
+      <p class="metric-provider-def">Realtor.com defines median days on market as the median number of days from a listing's active date to the date it went under contract, for all homes that went pending that month.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How fast homes are selling in this Ohio market — lower means a hotter market, higher means buyers have more time.</div>
+    </div>
+
+    <div class="metric-card yoy" id="days-on-market-yoy">
+      <div class="metric-name">Days on Market YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in median days on market compared to the same month in the prior year.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether Ohio homes here are selling faster or slower than they were a year ago.</div>
+    </div>
+
+    <div class="metric-card" id="price-cut">
+      <div class="metric-name">Price Cut %</div>
+      <div class="metric-tag">Monthly · Share of Active Listings</div>
+      <p class="metric-provider-def">Realtor.com defines price reduced listings as the share of active listings that have received at least one price reduction from their original list price as of month-end.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many Ohio sellers have had to drop their asking price — rising means sellers are losing pricing power.</div>
+    </div>
+
+    <div class="metric-card yoy" id="price-cut-yoy">
+      <div class="metric-name">Price Cut % YOY</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year change in the share of active listings with a price reduction, compared to the same month in the prior year.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether Ohio sellers are cutting prices more or less than they were a year ago.</div>
+    </div>
+  </div>
+
+  <!-- CENSUS ACS -->
+  <div class="source-section">
+    <div class="source-header">
+      <span class="source-badge">U.S. Census Bureau — ACS</span>
+      <a href="https://data.census.gov/" class="source-link" target="_blank" rel="noopener">data.census.gov →</a>
+    </div>
+
+    <div class="metric-card" id="property-tax">
+      <div class="metric-name">Annual Property Tax</div>
+      <div class="metric-tag">Annual · 5-Year Estimate · Median</div>
+      <p class="metric-provider-def">U.S. Census Bureau American Community Survey (ACS) 5-year estimates: median annual real estate taxes paid by owner-occupied housing units. The 5-year estimate pools responses over a 60-month period to produce reliable county-level data.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The typical property tax bill for an Ohio homeowner in this area — updated once a year when the Census releases new ACS estimates.</div>
+    </div>
+
+    <div class="metric-card yoy" id="property-tax-yoy">
+      <div class="metric-name">Property Tax YOY %</div>
+      <div class="metric-tag">Annual · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in median annual property tax from one ACS 5-year release to the next.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How much the typical Ohio property tax bill changed here — reflecting local reassessments and levy changes.</div>
+    </div>
+
+    <div class="metric-card" id="tax-rate">
+      <div class="metric-name">Effective Tax Rate</div>
+      <div class="metric-tag">Annual · Derived: ACS Median Tax ÷ ACS Median Home Value</div>
+      <p class="metric-provider-def">Median annual property tax (ACS 5-year estimate, table B25103) divided by median home value (ACS 5-year estimate, table B25077) for that same geography and year, expressed as a percentage. Both figures come from the same Census ACS release — this is not compared against Zillow ZHVI. Covers Ohio counties (2009–2024) and Ohio zip codes (2011–2024, where ACS ZCTA-level data is available).</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The actual tax burden as a share of home value — lets you compare tax load across Ohio counties and zip codes regardless of price level.</div>
+    </div>
+
+    <div class="metric-card yoy" id="tax-rate-yoy">
+      <div class="metric-name">Tax Rate YOY %</div>
+      <div class="metric-tag">Annual · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in the effective tax rate (ACS median tax ÷ ACS median home value) compared to the prior annual period.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether the tax burden relative to home value in this Ohio county went up or down compared to last year.</div>
+    </div>
+  </div>
+
+  <!-- ESTIMATED PAYMENT — DERIVED FROM MULTIPLE SOURCES -->
+  <div class="source-section">
+    <div class="source-header">
+      <span class="source-badge" style="background:#4a6fa5;">Derived — Multiple Sources</span>
+    </div>
+
+    <div class="metric-card" id="est-payment">
+      <div class="metric-name">Est. Payment (20% Down)</div>
+      <div class="metric-tag">Calculated Live In-Browser · Never Stored</div>
+      <p class="metric-provider-def">A standard 30-year fixed monthly mortgage payment estimate, calculated fresh every time the page loads — never stored, since home values and rates change. Principal &amp; interest is calculated using the standard amortization formula on the home's Zillow ZHVI, financed at 80% of value (20% down, so no PMI applies). Monthly property tax is added at the local Census ACS rate for counties, zip codes, and the statewide figure (see Property Tax above); Ohio metro areas have no property tax source, so metro payment estimates are principal, interest, and insurance only, noted on the chart. Homeowners insurance is added as $1,060 per year plus 0.1% of the home's value (see Insurance below). Total = principal &amp; interest + property tax + insurance. This is a conventional-loan estimate only — we don't publish an FHA or low-down-payment figure, since there is no reliable public historical rate series specific to FHA loans (they typically price somewhat below conventional rates, but by a variable amount).</p>
+      <p style="font-size:12px;font-weight:600;color:#c0392b;margin-top:8px;">For illustration purposes only. Consult a mortgage professional before making a purchase or investment decision.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> What a monthly mortgage payment might realistically look like on a typical home in this area today, assuming a standard 30-year fixed conventional loan with 20% down.</div>
+    </div>
+
+    <div class="metric-card" id="est-payment-current-inputs">
+      <div class="metric-name">Current Rate &amp; Insurance Inputs</div>
+      <div class="metric-tag">Updated Weekly · Freddie Mac PMMS (via FRED) &amp; U.S. Treasury Insurance Data</div>
+      <p class="metric-provider-def">The current-value Est. Payment figure uses the national average 30-year fixed conventional mortgage rate from Freddie Mac's Primary Mortgage Market Survey (published weekly, sourced via the Federal Reserve's FRED database), refreshed automatically each week. Homeowners insurance is $1,060 per year plus 0.1% of the home's value. I fit that formula to the real average premiums paid in 998 Ohio zip codes from 2018 to 2022 (U.S. Treasury Federal Insurance Office, Analyses of U.S. Homeowners Insurance Markets, ZIP-level data). Real Ohio premiums barely change with home value — about $1,200 a year for most homes under $300,000 — so a flat base plus a small percentage fits far better than a straight percentage of value. These are shared inputs applied the same way to every Ohio county, zip code, and metro — not location-specific rate quotes or insurance premiums.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The rate behind today's payment estimate updates weekly from the same source mortgage lenders reference, but it's still a national average, not what you'd personally be quoted — your actual rate depends on your credit, lender, and loan type, and your actual insurance depends on your specific home and coverage.</div>
+    </div>
+
+    <div class="metric-card" id="est-payment-historical">
+      <div class="metric-name">Historical Est. Payment Chart</div>
+      <div class="metric-tag">Annual · Freddie Mac, Zillow, Census &amp; U.S. Treasury</div>
+      <p class="metric-provider-def">The historical Est. Payment chart recalculates the same formula for each year using that year's actual July-specific average 30-year fixed conventional mortgage rate (Freddie Mac Primary Mortgage Market Survey, via FRED) and the same insurance formula ($1,060 per year plus 0.1% of that year's home value), combined with that year's actual July Zillow home value and, for counties, zip codes, and the state, that year's Census ACS property tax rate (the closest earlier year is used when a year is missing). Coverage depends on when Zillow home values begin for each area, as far back as 2000. Metro areas show principal, interest &amp; insurance only — no property tax data source at that level. The most recent year (current calendar year) shows today's live figure rather than a July snapshot, so it matches the map exactly. 2025–2026 property tax is carried forward from the latest available (2024) Census data.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How the estimated monthly cost of owning a home in this area has actually changed over time — driven by rising home values, swinging mortgage rates, and climbing insurance and tax costs, not just one of those factors in isolation.</div>
+    </div>
+  </div>
+
+
+  <!-- REALTOR.COM — PENDING RATIO -->
+  <!-- (Pending Ratio is derived from Realtor.com data already in the section above — adding as a separate card) -->
+
+  <!-- REDFIN -->
+  <div class="source-section">
+    <div class="source-header">
+      <span class="source-badge" style="background:#cc0000;">Redfin</span>
+      <a href="https://www.redfin.com/news/data-center/" class="source-link" target="_blank" rel="noopener">redfin.com/news/data-center →</a>
+    </div>
+
+    <div class="metric-card" id="cancellations">
+      <div class="metric-name">Contract Cancellations</div>
+      <div class="metric-tag">Monthly · Count · Redfin</div>
+      <p class="metric-provider-def">Redfin defines home purchase cancellations as the number of home-purchase agreements that were cancelled in a given month. A cancellation occurs when a buyer and seller had a signed purchase agreement but the deal did not close.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many buyers in this Ohio county backed out of a deal after going under contract — rising cancellations signal buyer hesitation, often tied to affordability pressure, inspection issues, or financing problems.</div>
+    </div>
+
+    <div class="metric-card" id="cancellation-rate">
+      <div class="metric-name">Cancellation Rate %</div>
+      <div class="metric-tag">Monthly · Derived: Cancellations ÷ Pending Sales · Redfin</div>
+      <p class="metric-provider-def">Cancellation rate is the number of cancelled home-purchase agreements in a given month divided by the total number of homes that went under contract (pending) in that month, expressed as a percentage.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The share of Ohio deals that fall apart after going under contract. A rising rate is a leading warning sign — it shows buyers are agreeing to deals but then walking away, which often precedes softening in closed sales and prices.</div>
+    </div>
+
+    <div class="metric-card yoy" id="cancellation-rate-yoy">
+      <div class="metric-name">Cancellation Rate YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Year-over-year percent change in the cancellation rate compared to the same month in the prior year.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether Ohio deals are falling apart after going under contract more or less often than they were a year ago.</div>
+    </div>
+
+    <div class="metric-card" id="delisted-pct">
+      <div class="metric-name">Delisted %</div>
+      <div class="metric-tag">Monthly · Share of Listings · Redfin</div>
+      <p class="metric-provider-def">Redfin defines "homes delisted" as the total number of unsold home listings that were removed from the market during a given time period. A home is counted as delisted when it goes off the market without selling or going under contract. Delisted % expresses this as a share of that month's active listings.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many Ohio sellers gave up and pulled their house off the market instead of selling it or dropping the price. A rising number means more sellers in this area are choosing to wait rather than accept what buyers are offering — a sign sellers think the market will turn back in their favor, or that they can't sell at a price buyers will pay.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-market-data">
+      <div class="metric-name">Sales &amp; Supply · Redfin</div>
+      <div class="metric-tag">Monthly · National, States, Metros, Counties &amp; ZIP Codes · Jan 2012–present</div>
+      <p class="metric-provider-def">These six metrics come from the Redfin Data Center housing market tracker, built from MLS listing and sale records. They are labeled "(Redfin)" on the map and charts so they are not confused with the Realtor.com listing metrics above, which are counted differently and will not match exactly. National, state and metro figures are seasonally adjusted by Redfin. County figures are monthly and not seasonally adjusted. ZIP code figures are rolling 3-month numbers, which keeps small ZIP codes from swinging wildly month to month. Median sale price is never seasonally adjusted at any level. Price drop % and cancellation rate begin in each area once Redfin's coverage there is complete (for Ohio, early 2015); earlier months are left blank rather than shown with partial data.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Realtor.com tells you what is listed and what sellers are asking. Redfin adds what actually sold, what it sold for, and how long the current supply would last.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-median-sale-price">
+      <div class="metric-name">Median Sale Price (Redfin)</div>
+      <div class="metric-tag">Monthly · Closed Sales · Redfin</div>
+      <p class="metric-provider-def">The median price of homes that closed in the period. Half of sales closed above this price and half below.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> What homes actually sold for, not what sellers asked. Compare it with Median List Price to see how far asking prices sit from real sale prices.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-homes-sold">
+      <div class="metric-name">Homes Sold (Redfin)</div>
+      <div class="metric-tag">Monthly · Count · Redfin</div>
+      <p class="metric-provider-def">The number of homes that closed in the period.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many sales actually happened. Falling sales with steady prices usually means buyers and sellers are stuck in a standoff.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-inventory">
+      <div class="metric-name">Inventory (Redfin)</div>
+      <div class="metric-tag">Monthly · Count at Month End · Redfin</div>
+      <p class="metric-provider-def">The number of homes for sale and still active at the end of the period. Redfin's "active listings" counts every home that was for sale at any point during the month; inventory counts only the homes still for sale on the last day, which is why it is used for months of supply.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many homes a buyer could choose from at the end of the month.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-months-supply">
+      <div class="metric-name">Months of Supply (Redfin)</div>
+      <div class="metric-tag">Monthly · Inventory ÷ Homes Sold · Redfin</div>
+      <p class="metric-provider-def">Inventory divided by the number of homes sold in the period. It estimates how many months it would take to sell every home currently for sale at the current pace of sales, with no new listings.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> The fewer months of supply, the stronger the market is for sellers. The gauge in the &ldquo;Buyer&rsquo;s Or Seller&rsquo;s Market?&rdquo; box follows the cutoffs I use in my Market Status Report: under 2 months is a strong seller&rsquo;s market, 2 to 4 months is a seller&rsquo;s market, 4 to 5 months is balanced, 5 to 7 months is a buyer&rsquo;s market, and 7 months or more is a strong buyer&rsquo;s market.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-new-listings">
+      <div class="metric-name">New Listings (Redfin)</div>
+      <div class="metric-tag">Monthly · Count · Redfin</div>
+      <p class="metric-provider-def">The number of homes newly listed for sale in the period.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many sellers are putting homes on the market. Rising new listings with flat sales means supply is building.</div>
+    </div>
+
+    <div class="metric-card" id="redfin-price-drops">
+      <div class="metric-name">Price Drop % (Redfin)</div>
+      <div class="metric-tag">Monthly · Share of Active Listings · Redfin</div>
+      <p class="metric-provider-def">The share of active listings that had a price drop during the period.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> How many sellers had to cut their price to attract buyers. It is similar to Price Cut % from Realtor.com but measured from Redfin's own listing data.</div>
+    </div>
+
+    <div class="metric-card yoy" id="redfin-yoy">
+      <div class="metric-name">Redfin YOY %</div>
+      <div class="metric-tag">Monthly · Year-over-Year Change</div>
+      <p class="metric-provider-def">Each Redfin metric above also has a YOY % version: the percent change from the same month one year earlier.</p>
+      <div class="metric-plain"><strong>In plain terms:</strong> Whether each number is higher or lower than it was a year ago, which removes normal seasonal swings.</div>
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <nav class="footer-nav">
+    <a href="/housing-market-updates">Market Updates</a>
+    <a href="/data">Data</a>
+    <a href="/bio">About</a>
+    <a href="/contact">Contact</a>
+  </nav>
+  <div class="footer-disclaimer">
+    <img src="/fair-housing.webp" alt="Equal Housing Opportunity">
+    <p>Jasson Farrier · Kiger Realty · Realtor · License #2018004483<br>
+    Equal Housing Opportunity · Information deemed reliable but not guaranteed.<br>
+    Est. Payment figures are estimates only. Consult a mortgage professional before making a purchase or investment decision.</p>
+  </div>
+</footer>
+
+</body>
+</html>
+
+
+
+
+
